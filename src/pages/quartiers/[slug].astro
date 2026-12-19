@@ -92,7 +92,8 @@ if (d.faq.length) schema.push({ '@type': 'FAQPage', mainEntity: d.faq.map((f) =>
         <div class="grille">{voisins.map((v) => <CarteQuartier q={v} />)}</div>
       </section>
     )}
-    <Sources items={d.sources} verifie={d.verifie} />
+    {/* Sources gardées pour la vérification interne, non affichées (choix de Lina) ; seule la date de vérification est montrée. */}
+    <Sources items={[]} verifie={d.verifie} />
     <Auteur />
   </article>
 </Base>

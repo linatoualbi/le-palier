@@ -4,7 +4,7 @@ const { items = [], verifie } = Astro.props as { items: { titre: string; url?: s
 ---
 {(items.length > 0 || verifie) && (
   <section class="sources prose" aria-labelledby="sources-titre">
-    <h2 id="sources-titre" class="lbl">Sources et vérification</h2>
+    <h2 id="sources-titre" class="lbl">{items.length ? "Sources et vérification" : "Vérification"}</h2>
     {verifie && <p>Informations vérifiées le {dateFr(verifie)}.</p>}
     <ul>
       {items.map((s) => (
