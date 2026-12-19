@@ -1,0 +1,12 @@
+{
+  "nom": "Lundis au soleil",
+  "categorie": "resto",
+  "quartier": "villeray",
+  "adresse": "801, rue Jarry Est, Montréal",
+  "site": null,
+  "description": "Restaurant ouvert le midi et le soir.",
+  "ouvert": true,
+  "partenaire": false,
+  "verifie": "2026-12-19",
+  "sourceVerification": "Tastet, « Villeray : les meilleurs restaurants du quartier » (mise à jour 17 sept. 2026), https://tastet.ca/en/lists/villeray-the-best-restaurants-in-the-neighbourhood/ — consulté le 19 déc. 2026. À confirmer par Lina."
+}
