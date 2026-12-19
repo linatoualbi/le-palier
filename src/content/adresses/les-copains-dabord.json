@@ -1,0 +1,12 @@
+{
+  "nom": "Les Co’pains d’abord",
+  "categorie": "cafe",
+  "quartier": "rosemont",
+  "adresse": "2727, rue Masson, Montréal",
+  "site": null,
+  "description": "Boulangerie et pâtisserie de la Promenade Masson.",
+  "ouvert": true,
+  "partenaire": false,
+  "verifie": "2026-12-19",
+  "sourceVerification": "Tourisme Montréal, « 10 adresses à découvrir sur la Promenade Masson » (mis à jour 6 juin 2025), https://www.mtl.org/fr/experience/10-adresses-decouvrir-sur-la-promenade-masson — consulté le 19 déc. 2026."
+}

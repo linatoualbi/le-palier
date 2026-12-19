@@ -1,0 +1,12 @@
+{
+  "nom": "Les Coureurs de jupons",
+  "categorie": "commerce",
+  "quartier": "rosemont",
+  "adresse": "2627, rue Masson, Montréal",
+  "site": "https://lescoureursdejupons.ca",
+  "description": "Vêtements, bijoux et accessoires de plus de 100 créateurs québécois, pour femmes, hommes et enfants, et une collection maison.",
+  "ouvert": true,
+  "partenaire": false,
+  "verifie": "2026-12-19",
+  "sourceVerification": "Tourisme Montréal, « 10 adresses à découvrir sur la Promenade Masson » (mis à jour 6 juin 2025), https://www.mtl.org/fr/experience/10-adresses-decouvrir-sur-la-promenade-masson — consulté le 19 déc. 2026. Fiche The Main vérifiée le 21 janv. 2026."
+}

@@ -1,0 +1,12 @@
+{
+  "nom": "Boutique Archive",
+  "categorie": "commerce",
+  "quartier": "villeray",
+  "adresse": "318, rue Villeray, Montréal",
+  "site": "https://www.boutiquearchive.com/",
+  "description": "Objets choisis pour leur facture et leur histoire ; la boutique accueille aussi des événements artistiques et communautaires.",
+  "ouvert": true,
+  "partenaire": false,
+  "verifie": "2026-12-19",
+  "sourceVerification": "The Main, fiche https://www.themain.com/fr/montreal/boutique-store/boutique-archive (vérifiée par The Main le 16 sept. 2026) — consultée le 19 déc. 2026. À confirmer par Lina."
+}
