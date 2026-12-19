@@ -1,4 +1,8 @@
 ---
+import '@fontsource/cormorant-garamond/300.css';
+import '@fontsource/cormorant-garamond/300-italic.css';
+import '@fontsource/cormorant-garamond/400.css';
+import '@fontsource/cormorant-garamond/400-italic.css';
 import '@fontsource/cormorant-garamond/500.css';
 import '@fontsource/cormorant-garamond/600.css';
 import '@fontsource/cormorant-garamond/500-italic.css';
@@ -77,10 +81,12 @@ const graph = { '@context': 'https://schema.org', '@graph': [website, org, agent
   <JsonLd data={graph} />
 </head>
 <body>
+  <script is:inline>document.documentElement.classList.add('js')</script>
   <a class="visually-hidden" href="#contenu">Aller au contenu</a>
   <Header />
   <main id="contenu"><slot /></main>
   <Footer />
   <script src="/scripts/mesure.js" is:inline defer></script>
+  <script is:inline>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vu');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});document.querySelectorAll('.reveal').forEach(el=>io.observe(el));}</script>
 </body>
 </html>
