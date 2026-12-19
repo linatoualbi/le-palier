@@ -1,0 +1,12 @@
+{
+  "nom": "Les Mômes",
+  "categorie": "resto",
+  "quartier": "villeray",
+  "adresse": "586, rue Villeray, Montréal",
+  "site": null,
+  "description": "Restaurant « apportez votre vin ».",
+  "ouvert": true,
+  "partenaire": false,
+  "verifie": "2026-12-19",
+  "sourceVerification": "Tastet, « Villeray : les meilleurs restaurants du quartier » (mise à jour 17 sept. 2026), https://tastet.ca/en/lists/villeray-the-best-restaurants-in-the-neighbourhood/ — consulté le 19 déc. 2026. À confirmer par Lina."
+}
