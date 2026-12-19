@@ -47,7 +47,7 @@ export function urlArticle(e: CollectionEntry<'articles'>) {
 
 export function dateFr(d?: Date | null) {
   if (!d) return '';
-  return new Intl.DateTimeFormat('fr-CA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Toronto' }).format(d);
+  return new Intl.DateTimeFormat('fr-CA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
 }
 
 export function tempsLecture(texte: string) {
