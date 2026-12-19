@@ -32,6 +32,7 @@ const agent = {
   telephone: R.telephone,
   email: R.courriel,
   url: new URL('/lina-toualbi/', Astro.site).href,
+  image: new URL('/media/lina/lina-portrait.jpg', Astro.site).href,
   worksFor: { '@type': 'RealEstateAgent', name: R.agence },
   areaServed: ['Montréal', 'Rive-Nord de Montréal', 'Rive-Sud de Montréal'],
   sameAs: [R.instagram, ...(R.profils || [])].filter(Boolean),

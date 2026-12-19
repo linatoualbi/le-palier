@@ -120,7 +120,7 @@ const noms = ['Rosemont', 'Villeray', 'Le Plateau', 'Mile End', 'Verdun', 'Saint
   )}
 
   <section class="lina wrap">
-    <div class="lina-photo reveal"><span>Portrait de Lina à venir</span></div>
+    <div class="lina-photo reveal"><img src="/media/lina/lina-portrait.jpg" width="1080" height="1350" loading="lazy" decoding="async" alt="Lina Toualbi, courtier immobilier, dans un salon lumineux aux murs blancs" /></div>
     <div class="lina-texte reveal">
       <p class="lbl">Derrière Le Palier</p>
       <p class="citation">« Installez-vous confortablement, <em>je m’occupe du reste.</em> »</p>
@@ -269,7 +269,9 @@ const noms = ['Rosemont', 'Villeray', 'Le Plateau', 'Mile End', 'Verdun', 'Saint
 
   /* Lina */
   .lina { display: grid; gap: clamp(40px, 6vw, 96px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: center; padding-block: clamp(70px, 10vw, 130px); border-top: 1px solid var(--trait); }
-  .lina-photo { aspect-ratio: 4 / 5; max-height: 640px; background: var(--pierre); display: flex; align-items: center; justify-content: center; color: var(--brume); font-size: 13px; }
+  .lina-photo { aspect-ratio: 4 / 5; max-height: 680px; background: var(--pierre); overflow: hidden; }
+  .lina-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center top; transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+  .lina-photo:hover img { transform: scale(1.03); }
   .citation { font-family: var(--serif); font-weight: 300; font-size: clamp(32px, 3.6vw, 52px); line-height: 1.1; margin: 14px 0 26px; }
   .citation em { color: var(--terracotta); }
   .signature-une { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--brume); margin: 24px 0; }
