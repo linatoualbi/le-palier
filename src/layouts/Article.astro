@@ -53,7 +53,8 @@ const appel = d.silo === 'immobilier' ? 'rendez-vous' : d.silo === 'quartiers' ?
     <EnBref points={d.enBref} date={dateFr(d.miseAJour ?? d.publication)} />
     <div class="prose corps"><Content /></div>
     <Faq items={d.faq} />
-    <Sources items={d.sources} />
+    {/* Sources : gardées dans le contenu pour la vérification interne, jamais affichées sur les articles « Vivre » (choix de Lina). */}
+    {d.silo !== 'vivre' && <Sources items={d.sources} />}
     <Auteur />
     <div class="partage">
       <span class="lbl">Partager</span>

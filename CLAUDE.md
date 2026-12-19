@@ -9,7 +9,7 @@ Média immobilier et art de vivre sur le Grand Montréal, signé Lina Toualbi, c
 - Lancer `npm run build` et `npm run check:content` avant chaque PR.
 
 ## Règles de contenu (non négociables)
-- Ne jamais inventer de statistiques, de prix, de commerces ni de faits locaux. Chaque fait local = une source dans `sources` avec la date de consultation.
+- Ne jamais inventer de statistiques, de prix, de commerces ni de faits locaux. Chaque fait local = une source dans `sources` avec la date de consultation. Ces sources servent à la vérification interne : elles ne sont pas affichées sur les articles « Vivre », et le texte ne cite pas les médias sources (« selon Tastet », etc.).
 - Aucune publication automatique de prix, statistiques, recommandations locales ou informations sensibles.
 - Décrire les quartiers par leurs lieux, services et modes de vie, jamais par la population (origine, âge, composition des ménages).
 - Voix : français québécois soigné, écrit en français d'abord (jamais traduit), « vous » toujours, phrases courtes, chaleureuses, honnêtes. Jamais « tu », « solutions », « maison de rêve », ni phrases de pression.
