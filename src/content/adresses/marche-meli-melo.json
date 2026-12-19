@@ -1,10 +1,10 @@
 {
-  "nom": "Comptoir Sainte-Cécile",
+  "nom": "Marché Méli-Mélo",
   "categorie": "commerce",
   "quartier": "villeray",
-  "adresse": "232, rue De Castelnau Est, Montréal",
+  "adresse": "640, rue Jarry Est, Montréal",
   "site": null,
-  "description": "Épicerie fine, comptoir à sandwichs et boutique de vins.",
+  "description": "Épicerie caribéenne avec un comptoir de cuisine haïtienne.",
   "ouvert": true,
   "partenaire": false,
   "verifie": "2026-12-19",
