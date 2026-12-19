@@ -8,10 +8,10 @@ const [une, ...suite] = articles;
 const quartiers = await visibles('quartiers');
 const guides = (await visibles('guides')).slice(0, 3);
 const rubriques = [
-  ['Immobilier', 'Acheter, vendre, investir', 'Les étapes, les frais, la négociation : tout ce qu’il faut savoir avant de signer.', '/immobilier/', '/media/rubrique-immobilier.jpg'],
-  ['Quartiers', 'Choisir où vivre', 'Les rues, les services, l’ambiance et les propriétés de chaque quartier.', '/quartiers/', '/media/rubrique-quartiers.jpg'],
-  ['Vivre Montréal', 'Les bonnes adresses', 'Cafés, tables, boutiques : la ville comme on aime la vivre.', '/vivre/', '/media/rubrique-vivre.jpg'],
-  ['Guides', 'Repartir avec un plan', 'Le guide de l’acheteur et le guide du vendeur, gratuits.', '/guides/', '/media/rubrique-guides.jpg'],
+  ['Immobilier', 'Acheter, vendre, investir', 'Les étapes, les frais, la négociation : tout ce qu’il faut savoir avant de signer.', '/immobilier/'],
+  ['Quartiers', 'Choisir où vivre', 'Les rues, les services, l’ambiance et les propriétés de chaque quartier.', '/quartiers/'],
+  ['Vivre Montréal', 'Les bonnes adresses', 'Cafés, tables, boutiques : la ville comme on aime la vivre.', '/vivre/'],
+  ['Guides', 'Repartir avec un plan', 'Le guide de l’acheteur et le guide du vendeur, gratuits.', '/guides/'],
 ];
 const noms = ['Rosemont', 'Villeray', 'Le Plateau', 'Mile End', 'Verdun', 'Saint-Henri', 'Outremont', 'Hochelaga', 'Longueuil', 'Brossard', 'Terrebonne', 'La Petite-Patrie'];
 ---
@@ -41,9 +41,9 @@ const noms = ['Rosemont', 'Villeray', 'Le Plateau', 'Mile End', 'Verdun', 'Saint
 
   <section class="rubriques wrap" aria-label="Rubriques">
     <ol class="index" data-index>
-      {rubriques.map(([k, t, txt, href, img]) => (
+      {rubriques.map(([k, t, txt, href]) => (
         <li class="reveal">
-          <a href={href} data-img={img}>
+          <a href={href}>
             <span class="index-k lbl">{k}</span>
             <span class="index-t">{t}</span>
             <span class="index-txt">{txt}</span>
@@ -52,7 +52,6 @@ const noms = ['Rosemont', 'Villeray', 'Le Plateau', 'Mile End', 'Verdun', 'Saint
         </li>
       ))}
     </ol>
-    <div class="survol" aria-hidden="true" data-survol><img alt="" /></div>
   </section>
 
   <div class="bandeau" aria-hidden="true">
@@ -152,16 +151,6 @@ const noms = ['Rosemont', 'Villeray', 'Le Plateau', 'Mile End', 'Verdun', 'Saint
     p.addEventListener('click', () => { v.paused ? v.play() : v.pause(); });
     v.addEventListener('play', etat); v.addEventListener('pause', etat); etat();
   }
-  // Index des rubriques : image qui suit le curseur
-  const s = document.querySelector('[data-survol]'), idx = document.querySelector('[data-index]');
-  if (s && idx && matchMedia('(hover: hover)').matches && !reduit) {
-    const img = s.querySelector('img');
-    idx.querySelectorAll('a').forEach((a) => {
-      a.addEventListener('mouseenter', () => { img.src = a.dataset.img; s.classList.add('actif'); });
-      a.addEventListener('mouseleave', () => s.classList.remove('actif'));
-    });
-    idx.addEventListener('mousemove', (e) => { s.style.transform = `translate(${e.clientX + 24}px, ${e.clientY - 120}px)`; });
-  }
   // Carrousel : boutons, flèches, glisser à la souris
   const c = document.querySelector('[data-carrousel]');
   if (c) {
@@ -204,22 +193,19 @@ const noms = ['Rosemont', 'Villeray', 'Le Plateau', 'Mile End', 'Verdun', 'Saint
 
   /* Manifeste */
   .manifeste { padding-block: clamp(80px, 14vw, 180px) clamp(40px, 6vw, 80px); max-width: 1160px; }
-  .grand-texte { font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4vw, 58px); line-height: 1.15; margin: 18px 0 0; }
+  .grand-texte { font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 50px); line-height: 1.15; margin: 18px 0 0; }
   .grand-texte em { color: var(--terracotta); }
 
   /* Index des rubriques */
   .rubriques { padding-bottom: clamp(60px, 9vw, 120px); }
   .index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--trait); }
   .index li { border-bottom: 1px solid var(--trait); }
-  .index a { display: grid; grid-template-columns: 160px minmax(0, 1.1fr) minmax(0, 1fr) 40px; align-items: center; gap: 24px; padding: 30px 0; text-decoration: none; color: var(--encre); transition: padding .4s, color .4s; }
+  .index a { display: grid; grid-template-columns: 160px minmax(0, 1.3fr) minmax(0, 1fr) 40px; align-items: center; gap: 24px; padding: 30px 0; text-decoration: none; color: var(--encre); transition: padding .4s, color .4s; }
   .index a:hover { padding-left: 18px; }
-  .index-t { font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 3.6vw, 52px); line-height: 1; }
+  .index-t { font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3vw, 44px); line-height: 1; }
   .index a:hover .index-t { font-style: italic; }
   .index-txt { color: var(--brume); font-size: 15px; }
   .index-fleche { font-size: 22px; transition: transform .4s; } .index a:hover .index-fleche { transform: translateX(8px); }
-  .survol { position: fixed; left: 0; top: 0; z-index: 40; width: 220px; height: 280px; pointer-events: none; opacity: 0; transition: opacity .35s; background: var(--pierre); overflow: hidden; }
-  .survol.actif { opacity: 1; }
-  .survol img { width: 100%; height: 100%; object-fit: cover; }
   @media (max-width: 760px) { .index a { grid-template-columns: 1fr 30px; gap: 6px 12px; } .index-k { grid-column: 1 / -1; } .index-txt { grid-column: 1; } .index-fleche { grid-row: 2; grid-column: 2; } }
 
   /* Bandeau défilant */
