@@ -1,16 +1,16 @@
-/* Le Palier — direction éditoriale « Encre & papier » (refonte déc. 2026, à valider par Lina).
+/* Le Palier — direction éditoriale noir et blanc, fond blanc (demande de Lina, déc. 2026, à valider).
    Les anciens noms de variables sont conservés pour que toutes les pages suivent la nouvelle palette. */
 :root {
-  --encre: #171412;      /* texte et fonds sombres : noir chaud, jamais noir pur */
-  --papier: #F2EEE8;     /* fond principal */
-  --pierre: #E5DFD6;     /* fonds secondaires */
-  --brume: #6E6861;      /* texte secondaire (contraste AA sur papier) */
-  --trait: rgba(23, 20, 18, .16); /* filets */
-  --terracotta: #9E5A3E; /* seul accent, utilisé avec parcimonie */
+  --encre: #0B0B0B;      /* noir : texte et fonds sombres */
+  --papier: #FFFFFF;     /* fond principal : blanc */
+  --pierre: #F3F3F3;     /* fonds secondaires : gris très clair */
+  --brume: #6B6B6B;      /* texte secondaire (contraste AA sur blanc) */
+  --trait: rgba(11, 11, 11, .14); /* filets */
+  --terracotta: var(--encre); /* plus d'accent couleur : l'italique suffit */
   --chocolat: var(--encre);
   --ivoire: var(--papier);
   --sable: var(--pierre);
-  --champagne: rgba(23, 20, 18, .28);
+  --champagne: rgba(11, 11, 11, .28);
   --onyx: var(--encre);
   --accent: var(--encre);
   --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
@@ -48,7 +48,7 @@ h1 em, h2 em, h3 em { font-style: italic; font-weight: 300; }
 .fond-chocolat a { color: var(--ivoire); }
 .photo-vide { background: var(--sable); display: flex; align-items: center; justify-content: center; color: var(--chocolat); font-size: 13px; text-align: center; padding: 16px; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-input, select, textarea { font: inherit; min-height: 48px; padding: 10px 14px; border: 1px solid var(--champagne); background: #FBF9F6; color: var(--onyx); width: 100%; }
+input, select, textarea { font: inherit; min-height: 48px; padding: 10px 14px; border: 1px solid var(--champagne); background: #FFFFFF; color: var(--onyx); width: 100%; }
 label { font-size: 14px; }
 table { border-collapse: collapse; width: 100%; font-size: 15px; }
 th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--sable); vertical-align: top; }

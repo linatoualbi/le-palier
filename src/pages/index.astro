@@ -182,20 +182,20 @@ const noms = ['Rosemont', 'Villeray', 'Le Plateau', 'Mile End', 'Verdun', 'Saint
   /* Héros vidéo plein écran */
   .hero { position: relative; height: 100svh; min-height: 560px; display: flex; align-items: flex-end; overflow: hidden; background: var(--encre); color: var(--papier); }
   .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .hero-voile { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(23,20,18,.45) 0%, rgba(23,20,18,.05) 35%, rgba(23,20,18,.7) 100%); }
+  .hero-voile { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,11,11,.45) 0%, rgba(11,11,11,.05) 35%, rgba(11,11,11,.7) 100%); }
   .hero-texte { position: relative; max-width: 1440px; width: 100%; margin: 0 auto; padding: 0 var(--gut) clamp(64px, 11vh, 120px); }
   .hero h1 { color: var(--papier); font-size: clamp(52px, 9vw, 148px); margin: 14px 0 18px; animation-delay: .15s; }
   .hero-chapeau { font-size: clamp(17px, 1.5vw, 20px); max-width: 520px; margin: 0 0 30px; animation-delay: .3s; }
   .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; animation-delay: .45s; }
   .clair { color: var(--papier) !important; border-color: var(--papier) !important; }
   .btn.clair:hover { background: var(--papier); color: var(--encre) !important; }
-  .pause { position: absolute; right: var(--gut); bottom: clamp(64px, 11vh, 120px); width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(242,238,232,.6); background: transparent; color: var(--papier); cursor: pointer; }
+  .pause { position: absolute; right: var(--gut); bottom: clamp(64px, 11vh, 120px); width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.6); background: transparent; color: var(--papier); cursor: pointer; }
   .pause span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .pause::before, .pause::after { content: ''; position: absolute; top: 15px; width: 2px; height: 14px; background: currentColor; }
   .pause::before { left: 17px; } .pause::after { left: 24px; }
   .pause.en-pause::before { left: 18px; width: 0; height: 0; background: none; border-left: 11px solid currentColor; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
   .pause.en-pause::after { display: none; }
-  .defiler { position: absolute; left: 50%; bottom: 22px; width: 1px; height: 46px; overflow: hidden; background: rgba(242,238,232,.3); }
+  .defiler { position: absolute; left: 50%; bottom: 22px; width: 1px; height: 46px; overflow: hidden; background: rgba(255,255,255,.3); }
   .defiler span { position: absolute; inset: 0; background: var(--papier); animation: goutte 2.2s ease-in-out infinite; }
   @keyframes goutte { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(100%); } }
 
@@ -275,8 +275,8 @@ const noms = ['Rosemont', 'Villeray', 'Le Plateau', 'Mile End', 'Verdun', 'Saint
   .guides-grille { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
   .guide { display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: var(--encre); }
   .guide-couv { aspect-ratio: 4 / 5; background: var(--pierre); display: flex; flex-direction: column; justify-content: space-between; padding: 34px; outline: 1px solid var(--trait); outline-offset: -14px; transition: transform .6s cubic-bezier(.2,.7,.2,1), box-shadow .6s; }
-  .guide:hover .guide-couv { transform: translateY(-8px) rotate(-.6deg); box-shadow: 0 24px 40px -24px rgba(23,20,18,.45); }
-  .guide-couv.couv-0 { background: var(--encre); color: var(--papier); outline-color: rgba(242,238,232,.25); }
+  .guide:hover .guide-couv { transform: translateY(-8px) rotate(-.6deg); box-shadow: 0 24px 40px -24px rgba(11,11,11,.45); }
+  .guide-couv.couv-0 { background: var(--encre); color: var(--papier); outline-color: rgba(255,255,255,.25); }
   .guide-couv .serif { color: inherit; font-size: clamp(40px, 4.4vw, 64px); font-style: italic; font-weight: 300; line-height: 1; }
   .couv-haut, .couv-bas { font-size: 10px; letter-spacing: .3em; text-transform: uppercase; opacity: .75; }
   .guide-txt { color: var(--brume); font-size: 15px; }
