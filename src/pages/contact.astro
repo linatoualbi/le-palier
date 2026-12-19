@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import Formulaire from '../components/Formulaire.astro';
+import { R } from '../lib/site';
+---
+<Base titre="Contact et rendez-vous" description="Écrire à Lina Toualbi, prendre rendez-vous, demander une évaluation ou un accompagnement à l’achat dans le Grand Montréal.">
+  <div class="wrap">
+    <FilAriane items={[['Contact', '/contact/']]} />
+    <header class="prose"><p class="lbl">Contact</p><h1>Parlons de <em>votre projet</em></h1>
+      <p class="chapeau">Que vous souhaitiez acheter, vendre ou simplement connaître la valeur de votre propriété, contactez-moi.</p>
+      <p><a href={`tel:${R.telephone.replace(/\D/g, '')}`}>{R.telephone}</a> · <a href={`mailto:${R.courriel}`}>{R.courriel}</a> · <a href={R.instagram}>Instagram</a></p>
+      <p><a class="btn btn-plein" href={R.rendezVous}>Réserver 30 minutes</a></p>
+    </header>
+    <div class="grille deux">
+      <div class="carte"><Formulaire type="contact" titre="Écrire un message" bouton="Envoyer" champs={['prenom', 'nom', 'telephone', 'message']} /></div>
+      <div class="carte"><Formulaire type="achat" titre="Être accompagné pour acheter" bouton="Envoyer ma demande" etiquettes="acheteur" champs={['prenom', 'telephone', 'typePropriete', 'quartiers', 'budget', 'delai']} /></div>
+    </div>
+    <p class="evaluation">Vous vendez ? <a href="/immobilier/evaluation/">Demandez votre évaluation gratuite</a>.</p>
+  </div>
+</Base>
+<style>
+  .chapeau { font-size: 20px; }
+  .deux { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); margin-top: 40px; }
+  .carte { background: #fff; border-top: 2px solid var(--champagne); padding: clamp(22px, 3vw, 34px); }
+  .evaluation { margin: 32px 0 80px; }
+</style>

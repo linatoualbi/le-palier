@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { visibles } from '../lib/site';
+const q = (await visibles('quartiers')).slice(0, 8);
+---
+<Base titre="Page introuvable" noindex>
+  <div class="wrap prose" style="padding-block: 72px 110px">
+    <p class="lbl">Erreur 404</p><h1>Cette adresse <em>n’existe plus</em></h1>
+    <p>La page a peut-être déménagé. Essayez <a href="/journal/">le Journal</a> (avec sa recherche) ou un quartier :</p>
+    <ul>{q.map((x) => <li><a href={`/quartiers/${x.id}/`}>{x.data.nom}</a></li>)}</ul>
+  </div>
+</Base>

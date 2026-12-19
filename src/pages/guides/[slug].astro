@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Formulaire from '../../components/Formulaire.astro';
+import { visibles } from '../../lib/site';
+export async function getStaticPaths() {
+  return (await visibles('guides')).map((g) => ({ params: { slug: g.id }, props: { g } }));
+}
+const { g } = Astro.props;
+---
+<Base titre={`${g.data.titre} (gratuit)`} description={g.data.description}>
+  <div class="wrap cols">
+    <div>
+      <FilAriane items={[['Guides', '/guides/'], [g.data.titre, `/guides/${g.id}/`]]} />
+      <p class="lbl">Guide gratuit</p>
+      <h1>{g.data.titre}</h1>
+      <p class="chapeau">{g.data.description}</p>
+    </div>
+    <div class="carte-form">
+      <Formulaire type="guide" titre="Recevoir le guide" bouton="Télécharger le guide" etiquettes={g.data.etiquette} champs={['prenom', 'projet', 'delai']} fichier={g.data.fichier ?? undefined} />
+    </div>
+  </div>
+</Base>
+<style>
+  .cols { display: grid; gap: 48px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); padding-bottom: 80px; align-items: start; }
+  .chapeau { font-size: 20px; }
+  .carte-form { background: #fff; border-top: 2px solid var(--champagne); padding: clamp(22px, 3vw, 36px); margin-top: 60px; }
+</style>

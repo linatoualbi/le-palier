@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { visibles } from '../../lib/site';
+const guides = await visibles('guides');
+---
+<Base titre="Guides immobiliers gratuits pour Montréal" description="Guide de l’acheteur, guide du vendeur et checklists à télécharger gratuitement pour préparer votre projet immobilier dans le Grand Montréal.">
+  <div class="wrap">
+    <FilAriane items={[['Guides', '/guides/']]} />
+    <header class="prose"><p class="lbl">Bibliothèque</p><h1>Guides <em>gratuits</em></h1><p class="chapeau">Des outils concrets pour préparer votre achat ou votre vente.</p></header>
+    <div class="grille" style="margin: 40px 0 80px">
+      {guides.map((g) => <a class="g" href={`/guides/${g.id}/`}><h2>{g.data.titre}</h2><p>{g.data.description}</p><span class="btn">Recevoir le guide</span></a>)}
+    </div>
+  </div>
+</Base>
+<style>
+  .chapeau { font-size: 20px; }
+  .g { background: #fff; border-top: 2px solid var(--champagne); padding: 30px; display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: inherit; }
+  .g h2 { margin: 0; font-size: 30px; }
+  .g .btn { align-self: flex-start; margin-top: auto; }
+</style>

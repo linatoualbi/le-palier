@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Appel from '../../components/Appel.astro';
+import CarteArticle from '../../components/CarteArticle.astro';
+import { visibles } from '../../lib/site';
+const pages = (await visibles('immobilier')).sort((a, b) => a.data.ordre - b.data.ordre);
+const conseils = (await visibles('articles')).filter((a) => a.data.silo === 'immobilier').slice(0, 6);
+---
+<Base titre="Courtier immobilier à Montréal : acheter, vendre, investir" description="Acheter ou vendre une propriété dans le Grand Montréal : étapes, frais, négociation et marché, avec Lina Toualbi, courtier immobilier résidentiel chez RE/MAX Alliance.">
+  <div class="wrap">
+    <FilAriane items={[['Immobilier', '/immobilier/']]} />
+    <header class="prose">
+      <p class="lbl">Immobilier</p>
+      <h1>Acheter, vendre, <em>investir à Montréal</em></h1>
+      <p class="chapeau">Des réponses claires pour chaque étape de votre projet, et une courtière pour le mener avec vous.</p>
+    </header>
+    <ul class="pages grille">
+      {pages.map((p) => <li><a href={`/immobilier/${p.id}/`}><h2>{p.data.titre}</h2><p>{p.data.chapeau}</p></a></li>)}
+      <li><a href="/immobilier/evaluation/"><h2>Évaluation de votre propriété</h2><p>Gratuite et sans engagement, basée sur les ventes comparables.</p></a></li>
+      <li><a href="/immobilier/transactions/"><h2>Transactions réalisées</h2><p>Propriétés vendues et achetées avec mes clients.</p></a></li>
+      <li><a href="/immobilier/partenaires/"><h2>Partenaires de confiance</h2><p>Courtiers hypothécaires, inspecteurs, notaires.</p></a></li>
+    </ul>
+    {conseils.length > 0 && <section class="section"><h2>Conseils <em>récents</em></h2><div class="grille">{conseils.map((a) => <CarteArticle e={a} />)}</div></section>}
+    <Appel />
+  </div>
+</Base>
+<style>
+  .chapeau { font-size: 20px; }
+  .pages { list-style: none; padding: 0; margin: 40px 0; }
+  .pages a { display: block; height: 100%; background: #fff; border-top: 2px solid var(--champagne); padding: 26px; text-decoration: none; color: inherit; }
+  .pages h2 { font-size: 28px; margin: 0 0 8px; }
+  .pages p { margin: 0; font-size: 15px; }
+  .pages a:hover h2 { text-decoration: underline; }
+</style>

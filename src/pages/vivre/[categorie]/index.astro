@@ -1,0 +1,20 @@
+---
+import Base from '../../../layouts/Base.astro';
+import FilAriane from '../../../components/FilAriane.astro';
+import CarteArticle from '../../../components/CarteArticle.astro';
+import { visibles, CATEGORIES } from '../../../lib/site';
+export async function getStaticPaths() {
+  const arts = await visibles('articles');
+  return Object.entries(CATEGORIES).filter(([, c]) => c.silo === 'vivre').map(([k, c]) => ({ params: { categorie: k }, props: { label: c.label, arts: arts.filter((a) => a.data.categorie === k) } }));
+}
+const { label, arts } = Astro.props;
+const { categorie } = Astro.params;
+---
+<Base titre={`${label} à Montréal`} description={`${label} à Montréal : nos adresses choisies et vérifiées, quartier par quartier.`} noindex={arts.length === 0}>
+  <div class="wrap">
+    <FilAriane items={[['Vivre Montréal', '/vivre/'], [label, `/vivre/${categorie}/`]]} />
+    <header class="prose"><p class="lbl">Vivre Montréal</p><h1>{label}</h1></header>
+    <div class="grille" style="margin: 40px 0 80px">{arts.map((a: any) => <CarteArticle e={a} />)}</div>
+    {arts.length === 0 && <p style="margin-bottom: 80px">Cette rubrique se remplit bientôt.</p>}
+  </div>
+</Base>

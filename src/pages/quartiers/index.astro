@@ -1,0 +1,88 @@
+---
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import CarteQuartier from '../../components/CarteQuartier.astro';
+import { visibles, REGIONS } from '../../lib/site';
+const quartiers = (await visibles('quartiers')).sort((a, b) => a.data.nom.localeCompare(b.data.nom, 'fr'));
+const comparatifs = (await visibles('articles')).filter((a) => a.data.silo === 'quartiers');
+const filtres = [
+  ['nature', 'Espaces verts'], ['cafesCulture', 'Cafés et culture'], ['calme', 'Calme'], ['animation', 'Animation'], ['transport', 'Transport en commun'], ['espace', 'Espace et cour'],
+];
+---
+<Base titre="Les quartiers de Montréal : où habiter dans le Grand Montréal ?" description="Le répertoire des quartiers du Grand Montréal : ambiance, propriétés, marché, cafés, parcs et transports. Filtrez selon votre style de vie.">
+  <div class="wrap">
+    <FilAriane items={[['Quartiers', '/quartiers/']]} />
+    <header class="prose">
+      <p class="lbl">Explore Montréal</p>
+      <h1>Les quartiers <em>du Grand Montréal</em></h1>
+      <p class="chapeau">Chaque quartier a sa fiche : ambiance, propriétés, adresses, transports, avantages et points à considérer. Filtrez selon ce qui compte pour vous, ou laissez le quiz choisir.</p>
+      <a class="btn btn-plein" href="/quartiers/quiz/">Quel quartier est fait pour vous ?</a>
+    </header>
+
+    <form class="filtres" aria-label="Filtrer les quartiers" data-filtres>
+      <fieldset>
+        <legend class="lbl">Région</legend>
+        <label><input type="radio" name="region" value="" checked /> Toutes</label>
+        {Object.entries(REGIONS).map(([k, v]) => <label><input type="radio" name="region" value={k} /> {v}</label>)}
+      </fieldset>
+      <fieldset>
+        <legend class="lbl">Important pour moi</legend>
+        {filtres.map(([k, v]) => <label><input type="checkbox" name="crit" value={k} /> {v}</label>)}
+      </fieldset>
+      <fieldset>
+        <legend class="lbl">Type de propriété</legend>
+        <label><input type="radio" name="type" value="" checked /> Tous</label>
+        <label><input type="radio" name="type" value="condo" /> Condo</label>
+        <label><input type="radio" name="type" value="plex" /> Plex</label>
+        <label><input type="radio" name="type" value="maison" /> Maison</label>
+      </fieldset>
+    </form>
+    <p class="compte" role="status" aria-live="polite"></p>
+
+    <!-- Carte SVG du Grand Montréal : à dessiner à partir des contours ouverts (Ville de Montréal et municipalités) -->
+    <div class="grille liste" data-liste>
+      {quartiers.map((q) => (
+        <div data-q data-region={q.data.region} data-types={q.data.typesProprietes.join(' ')} data-profil={JSON.stringify(q.data.profil)}>
+          <CarteQuartier q={q} />
+        </div>
+      ))}
+    </div>
+    {quartiers.length === 0 && <p>Les fiches quartiers sont en préparation.</p>}
+
+    {comparatifs.length > 0 && (
+      <section class="section">
+        <h2>Comparer <em>deux quartiers</em></h2>
+        <ul>{comparatifs.map((a) => <li><a href={`/quartiers/comparer/${a.id}/`}>{a.data.titre}</a></li>)}</ul>
+      </section>
+    )}
+  </div>
+</Base>
+<style>
+  .chapeau { font-size: 20px; }
+  .filtres { display: flex; flex-wrap: wrap; gap: 20px 40px; margin: 40px 0 12px; padding: 20px 0; border-block: 1px solid var(--sable); }
+  fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+  legend { margin-bottom: 8px; width: 100%; }
+  fieldset label { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; font-size: 15px; }
+  fieldset input { width: 18px; min-height: 18px; }
+  .compte { font-size: 14px; }
+  .liste { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); margin-bottom: 64px; }
+</style>
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filtres]')!;
+  const items = [...document.querySelectorAll<HTMLElement>('[data-q]')];
+  const compte = document.querySelector('.compte')!;
+  function filtrer() {
+    const f = new FormData(form);
+    const region = f.get('region'), type = f.get('type'), crit = f.getAll('crit') as string[];
+    let n = 0;
+    items.forEach((el) => {
+      const p = JSON.parse(el.dataset.profil || '{}');
+      const ok = (!region || el.dataset.region === region) && (!type || (el.dataset.types || '').includes(String(type))) && crit.every((c) => (p[c] ?? 0) >= 2);
+      el.hidden = !ok; if (ok) n++;
+    });
+    compte.textContent = `${n} quartier${n > 1 ? 's' : ''}`;
+    (window as any).mesurer?.('carte_filtre', { region: region || 'toutes', criteres: crit.join(',') });
+  }
+  form.addEventListener('change', filtrer);
+  filtrer();
+</script>

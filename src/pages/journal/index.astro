@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import CarteArticle from '../../components/CarteArticle.astro';
+import { visibles, SILOS } from '../../lib/site';
+const arts = (await visibles('articles')).sort((a, b) => (b.data.publication?.getTime() ?? 0) - (a.data.publication?.getTime() ?? 0));
+---
+<Base titre="Le Journal : immobilier, quartiers et vie à Montréal" description="Tous les articles du Palier : conseils immobiliers, guides de quartiers, comparatifs et bonnes adresses de Montréal.">
+  <div class="wrap">
+    <FilAriane items={[['Le Journal', '/journal/']]} />
+    <header class="prose"><p class="lbl">Magazine</p><h1>Le <em>Journal</em></h1></header>
+    <form class="recherche" role="search" data-recherche>
+      <label for="q" class="visually-hidden">Rechercher un article</label>
+      <input id="q" name="q" type="search" placeholder="Rechercher : Verdun, condo, brunch…" />
+      <select name="section" aria-label="Section"><option value="">Toutes les sections</option>{Object.entries(SILOS).map(([k, v]) => <option value={k}>{v}</option>)}</select>
+    </form>
+    <p class="compte" role="status" aria-live="polite"></p>
+    <div class="grille">
+      {arts.map((a) => <div data-art data-silo={a.data.silo} data-texte={`${a.data.titre} ${a.data.chapeau} ${a.data.seo?.motCle ?? ''} ${a.data.quartiers.join(' ')}`.toLowerCase()}><CarteArticle e={a} /></div>)}
+    </div>
+    {arts.length === 0 && <p>Les premiers articles arrivent bientôt.</p>}
+  </div>
+</Base>
+<style>
+  .recherche { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 8px; }
+  .recherche input { flex: 1 1 320px; }
+  .recherche select { flex: 0 1 240px; }
+  .compte { font-size: 14px; }
+  .grille { margin-bottom: 80px; }
+</style>
+<script>
+  const f = document.querySelector<HTMLFormElement>('[data-recherche]')!;
+  const items = [...document.querySelectorAll<HTMLElement>('[data-art]')];
+  const p = new URLSearchParams(location.search);
+  (f.q as HTMLInputElement).value = p.get('q') ?? '';
+  (f.section as HTMLSelectElement).value = p.get('section') ?? '';
+  const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function go() {
+    const q = norm((f.q as HTMLInputElement).value.trim()), s = (f.section as HTMLSelectElement).value;
+    let n = 0;
+    items.forEach((el) => { const ok = (!s || el.dataset.silo === s) && (!q || norm(el.dataset.texte!).includes(q)); el.hidden = !ok; if (ok) n++; });
+    document.querySelector('.compte')!.textContent = `${n} article${n > 1 ? 's' : ''}`;
+  }
+  f.addEventListener('input', go); f.addEventListener('submit', (e) => e.preventDefault()); go();
+</script>

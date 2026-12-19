@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { R } from '../lib/site';
+---
+<Base titre="Accessibilité">
+  <div class="wrap prose" style="padding-block: 56px 96px">
+    <h1><em>Accessibilité</em></h1>
+    <p>Le site vise le niveau AA des règles WCAG 2.2 : contrastes suffisants, navigation au clavier, textes alternatifs pour les images, formulaires étiquetés et respect du réglage « réduire les animations ».</p>
+    <p>Un obstacle ? Écrivez à <a href={`mailto:${R.courriel}`}>{R.courriel}</a> : nous corrigerons rapidement.</p>
+  </div>
+</Base>

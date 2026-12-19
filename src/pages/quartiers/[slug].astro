@@ -1,0 +1,110 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, getEntries, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import EnBref from '../../components/EnBref.astro';
+import Faq from '../../components/Faq.astro';
+import Sources from '../../components/Sources.astro';
+import Auteur from '../../components/Auteur.astro';
+import Appel from '../../components/Appel.astro';
+import CarteQuartier from '../../components/CarteQuartier.astro';
+import Formulaire from '../../components/Formulaire.astro';
+import { visibles, dateFr, REGIONS } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const all = await visibles('quartiers');
+  return all.map((q) => ({ params: { slug: q.id }, props: { q } }));
+}
+const { q } = Astro.props;
+const d = q.data;
+const { Content } = await render(q);
+const tous = await visibles('quartiers');
+const voisins = tous.filter((v) => d.voisins.includes(v.id));
+const adresses = (await getCollection('adresses')).filter((a) => a.data.ouvert && (a.data.quartier === q.id || d.adresses.includes(a.id)));
+const parCat: Record<string, string> = { cafe: 'Cafés', resto: 'Restaurants', commerce: 'Commerces indépendants', parc: 'Parcs et espaces verts', culture: 'Culture', service: 'Services' };
+const groupes = Object.entries(parCat).map(([k, label]) => [label, adresses.filter((a) => a.data.categorie === k)] as const).filter(([, l]) => l.length);
+const types: Record<string, string> = { condo: 'condos', plex: 'plex', 'maison-de-ville': 'maisons de ville', maison: 'maisons unifamiliales' };
+const url = new URL(`/quartiers/${q.id}/`, Astro.site).href;
+const schema: object[] = [
+  {
+    '@type': 'WebPage',
+    name: `Vivre à ${d.nom}`,
+    url,
+    inLanguage: 'fr-CA',
+    dateModified: d.verifie?.toISOString(),
+    author: { '@id': new URL('/lina-toualbi/#agent', Astro.site).href },
+    about: { '@type': 'Place', name: d.nom, containedInPlace: { '@type': 'Place', name: REGIONS[d.region] } },
+    citation: d.sources.filter((s) => s.url).map((s) => s.url),
+  },
+];
+if (d.faq.length) schema.push({ '@type': 'FAQPage', mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.reponse } })) });
+---
+<Base titre={d.seo?.titre || `Vivre à ${d.nom} : quartier, propriétés et bonnes adresses`} description={d.seo?.description || `${d.nom} : ambiance, types de propriétés, marché, cafés, parcs et transports. Le guide du quartier par Lina Toualbi, courtier immobilier.`} schema={schema}>
+  <article class="wrap">
+    <FilAriane items={[['Quartiers', '/quartiers/'], [d.nom, `/quartiers/${q.id}/`]]} />
+    <header class="tete">
+      <div class="prose">
+        <p class="lbl">{REGIONS[d.region]}</p>
+        <h1>Vivre à <em>{d.nom}</em></h1>
+        {d.accroche && <p class="chapeau">{d.accroche}</p>}
+        {d.typesProprietes.length > 0 && <p><strong>Propriétés :</strong> {d.typesProprietes.map((t) => types[t]).join(', ')}.</p>}
+      </div>
+      {d.couverture?.src ? (
+        <figure><Image src={d.couverture.src} alt={d.couverture.alt} widths={[600, 1000, 1400]} sizes="(max-width: 900px) 100vw, 50vw" loading="eager" fetchpriority="high" />{d.couverture.credit && <figcaption>{d.couverture.credit}</figcaption>}</figure>
+      ) : <div class="photo-vide couv">Photo du quartier à venir</div>}
+    </header>
+    <EnBref points={d.enBref} date={dateFr(d.verifie)} />
+    <div class="prose corps"><Content /></div>
+
+    {groupes.length > 0 && (
+      <section class="adresses">
+        <h2>Les adresses <em>à découvrir</em></h2>
+        {groupes.map(([label, liste]) => (
+          <div>
+            <h3>{label}</h3>
+            <ul>
+              {liste.map((a) => (
+                <li>
+                  <strong>{a.data.site ? <a href={a.data.site} rel="noopener">{a.data.nom}</a> : a.data.nom}</strong>{a.data.partenaire && <span class="part"> · partenaire</span>}
+                  {a.data.adresse && <span class="adr"> · {a.data.adresse}</span>}
+                  {a.data.description && <p>{a.data.description}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <p class="petit">Adresses vérifiées périodiquement. Une information a changé ? <a href="/contact/">Écrivez-nous</a>.</p>
+      </section>
+    )}
+
+    <Faq items={d.faq} titre={`Questions fréquentes sur ${d.nom}`} />
+
+    <section class="fond-sable aide">
+      <h2>Vous pensez acheter ou vendre à <em>{d.nom}</em> ?</h2>
+      <p>Parlons de votre projet. Je vous réponds personnellement.</p>
+      <Formulaire type="achat" bouton="Être accompagné" etiquettes={`quartier-${q.id}`} champs={['prenom', 'telephone', 'projet', 'delai', 'message']} />
+    </section>
+
+    {voisins.length > 0 && (
+      <section class="section">
+        <h2>Quartiers <em>voisins</em></h2>
+        <div class="grille">{voisins.map((v) => <CarteQuartier q={v} />)}</div>
+      </section>
+    )}
+    <Sources items={d.sources} verifie={d.verifie} />
+    <Auteur />
+  </article>
+</Base>
+<style>
+  .tete { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: center; margin-top: 24px; }
+  .tete :global(img), .couv { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .chapeau { font-size: 21px; }
+  .adresses ul { list-style: none; padding: 0; }
+  .adresses li { padding: 12px 0; border-bottom: 1px solid var(--sable); }
+  .adresses li p { margin: 4px 0 0; font-size: 15px; }
+  .adr, .part { font-size: 14px; opacity: .85; }
+  .petit { font-size: 13px; }
+  .aide { padding: clamp(24px, 4vw, 44px); margin: 56px 0; }
+  .aide h2 { margin-top: 0; }
+</style>

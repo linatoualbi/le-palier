@@ -1,0 +1,19 @@
+---
+import { R } from '../lib/site';
+---
+<aside class="auteur" aria-label="À propos de l'autrice">
+  <div class="photo-vide portrait" aria-hidden="true">Photo de Lina</div>
+  <div>
+    <p class="lbl">Écrit par</p>
+    <p class="nom serif"><a href="/lina-toualbi/">{R.nomCourtier}</a></p>
+    <p class="petit">{R.titre}, {R.agence}{R.permis ? ` · permis OACIQ ${R.permis}` : ''}. Elle accompagne acheteurs et vendeurs dans le Grand Montréal.</p>
+  </div>
+</aside>
+<style>
+  .auteur { display: flex; gap: 18px; align-items: center; border-block: 1px solid var(--champagne); padding: 20px 0; margin: 48px 0; max-width: 720px; }
+  .portrait { flex: 0 0 88px; height: 88px; border-radius: 50%; font-size: 10px; }
+  .nom { font-size: 26px; margin: 2px 0; }
+  .nom a { text-decoration: none; }
+  .petit { font-size: 14px; margin: 0; }
+  .lbl { margin: 0; }
+</style>

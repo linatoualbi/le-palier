@@ -1,0 +1,10 @@
+---
+import Article from '../../../layouts/Article.astro';
+import { visibles } from '../../../lib/site';
+export async function getStaticPaths() {
+  const all = await visibles('articles');
+  return all.filter((e) => e.data.silo === 'immobilier').map((e) => ({ params: { slug: e.id }, props: { e } }));
+}
+const { e } = Astro.props;
+---
+<Article e={e} ariane={[['Immobilier', '/immobilier/'], ['Conseils', '/journal/?section=immobilier']]} />

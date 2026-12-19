@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { CATEGORIES, SILOS, urlArticle } from '../lib/site';
+const { e, grand = false } = Astro.props as { e: CollectionEntry<'articles'>; grand?: boolean };
+const c = e.data.couverture;
+---
+<a class:list={['carte', { grand }]} href={urlArticle(e)}>
+  {c?.src ? <Image src={c.src} alt={c.alt} widths={[400, 800, 1200]} sizes="(max-width: 700px) 100vw, 50vw" /> : <div class="photo-vide visuel" aria-hidden="true">Photo à venir</div>}
+  <span class="lbl">{SILOS[e.data.silo]} · {CATEGORIES[e.data.categorie]?.label}</span>
+  <h3>{e.data.titre}</h3>
+  {grand && e.data.chapeau && <p>{e.data.chapeau}</p>}
+</a>
+<style>
+  .carte { display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit; }
+  .carte :global(img), .visuel { aspect-ratio: 4 / 5; object-fit: cover; width: 100%; }
+  .grand :global(img), .grand .visuel { aspect-ratio: 3 / 2; }
+  .carte h3 { margin: 0; font-size: 26px; }
+  .grand h3 { font-size: clamp(30px, 3.4vw, 42px); }
+  .carte:hover h3 { text-decoration: underline; text-underline-offset: 5px; }
+  .carte p { margin: 0; }
+</style>

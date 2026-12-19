@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import CarteArticle from '../components/CarteArticle.astro';
+import CarteQuartier from '../components/CarteQuartier.astro';
+import Formulaire from '../components/Formulaire.astro';
+import { visibles, R } from '../lib/site';
+const articles = (await visibles('articles')).sort((a, b) => (b.data.publication?.getTime() ?? 0) - (a.data.publication?.getTime() ?? 0));
+const [une, ...suite] = articles;
+const quartiers = (await visibles('quartiers')).slice(0, 6);
+const guides = (await visibles('guides')).slice(0, 3);
+const portes = [
+  ['Immobilier', 'Acheter, vendre, investir', 'Les étapes, les frais, la négociation : tout ce qu’il faut savoir avant de signer.', '/immobilier/', 'Préparer mon projet'],
+  ['Quartiers', 'Choisir où vivre', 'Les quartiers du Grand Montréal, leurs rues, leurs services, leur marché.', '/quartiers/', 'Explorer Montréal'],
+  ['Vivre Montréal', 'Les bonnes adresses', 'Cafés, tables, boutiques et week-ends : la ville comme on aime la vivre.', '/vivre/', 'Découvrir'],
+];
+---
+<Base>
+  <section class="wrap hero">
+    <div class="hero-texte apparition">
+      <p class="lbl">Immobilier &amp; art de vivre</p>
+      <h1>Habiter Montréal, <em>rue par rue.</em></h1>
+      <p class="chapeau">Les quartiers, leurs cafés, leurs maisons et leur marché, racontés par une courtière qui les parcourt chaque jour. Pour rêver d’une adresse, puis la trouver.</p>
+      <div class="boutons"><a class="btn btn-plein" href="/quartiers/">Explorer les quartiers</a><a class="btn" href="/immobilier/">Mon projet immobilier</a></div>
+    </div>
+    <div class="photo-vide hero-photo">Photo : escalier extérieur d’un plex (photo réelle à fournir)</div>
+  </section>
+
+  <section class="fond-sable section">
+    <div class="wrap grille">
+      {portes.map(([k, t, txt, href, cta]) => (
+        <a class="porte" href={href}><span class="lbl">{k}</span><h2>{t}</h2><p>{txt}</p><span class="cta">{cta} →</span></a>
+      ))}
+    </div>
+  </section>
+
+  {une && (
+    <section class="wrap section">
+      <div class="entete"><h2>Le <em>Journal</em></h2><a href="/journal/">Tous les articles →</a></div>
+      <div class="journal">
+        <CarteArticle e={une} grand />
+        <div class="grille">{suite.slice(0, 3).map((a) => <CarteArticle e={a} />)}</div>
+      </div>
+    </section>
+  )}
+
+  {quartiers.length > 0 && (
+    <section class="fond-chocolat section">
+      <div class="wrap">
+        <div class="entete"><div><p class="lbl champagne">Explore Montréal</p><h2>Les quartiers <em>à découvrir</em></h2></div><a class="btn" href="/quartiers/">Tous les quartiers</a></div>
+        <div class="grille q6">{quartiers.map((q) => <CarteQuartier q={q} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="wrap section quiz">
+    <div><p class="lbl">Le quiz</p><h2>Quel quartier est <em>fait pour vous ?</em></h2><p>Neuf questions sur votre façon de vivre. Trois quartiers recommandés, avec un score indicatif.</p></div>
+    <a class="btn btn-plein" href="/quartiers/quiz/">Commencer le quiz</a>
+  </section>
+
+  {guides.length > 0 && (
+    <section class="fond-sable section">
+      <div class="wrap">
+        <p class="lbl">Bibliothèque</p><h2>Guides <em>gratuits</em></h2>
+        <div class="grille">{guides.map((g) => <a class="porte" href={`/guides/${g.id}/`}><h3>{g.data.titre}</h3><p>{g.data.description}</p><span class="cta">Recevoir le guide →</span></a>)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="wrap section lina">
+    <div class="photo-vide portrait">Portrait de Lina (photo professionnelle à fournir)</div>
+    <div>
+      <p class="lbl">Derrière Le Palier</p>
+      <h2>Négociation créative. <em>Accompagnement sur mesure.</em></h2>
+      <p>Je suis {R.nomCourtier}, {R.titre.toLowerCase()} chez {R.agence}. J’écris ces pages comme je vous ferais visiter : avec franchise, curiosité et le souci des détails qui changent une vie de quartier.</p>
+      <p class="citation serif">« Installez-vous confortablement, je m’occupe du reste. »</p>
+      <a href="/lina-toualbi/">Mon parcours et ma méthode →</a>
+    </div>
+  </section>
+
+  <section class="wrap section infolettre">
+    <p class="lbl">L’infolettre</p>
+    <h2>Le dimanche, <em>avec Le Palier</em></h2>
+    <p>Une adresse, un quartier, une lecture du marché. Un courriel par semaine, rien de plus.</p>
+    <Formulaire type="infolettre" bouton="S’abonner" etiquettes="infolettre" champs={['prenom']} compact />
+  </section>
+</Base>
+<style>
+  .hero { display: grid; gap: 48px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: center; padding-block: 56px; }
+  .chapeau { font-size: 19px; max-width: 540px; }
+  .boutons { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero-photo { aspect-ratio: 4 / 5; max-height: 640px; }
+  .porte { background: var(--ivoire); padding: 34px; display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: inherit; }
+  .fond-sable .porte { background: var(--ivoire); }
+  .porte h2, .porte h3 { margin: 0; font-size: 32px; }
+  .porte p { margin: 0; }
+  .cta { font-size: 14px; letter-spacing: .08em; color: var(--chocolat); }
+  .entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; border-bottom: 1px solid var(--champagne); padding-bottom: 14px; margin-bottom: 32px; }
+  .entete h2 { margin: 0; }
+  .fond-chocolat .entete { border-color: #6a4a3e; }
+  .fond-chocolat .btn { color: var(--ivoire); }
+  .champagne { color: var(--champagne); }
+  .journal { display: grid; gap: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+  .q6 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); }
+  .quiz { display: flex; flex-wrap: wrap; gap: 32px; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--champagne); }
+  .quiz h2 { margin-top: 6px; }
+  .lina { display: grid; gap: 56px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); align-items: center; }
+  .portrait { aspect-ratio: 4 / 5; max-height: 560px; }
+  .citation { font-size: 26px; font-style: italic; color: var(--chocolat); }
+  .infolettre { max-width: 820px; text-align: center; }
+  .infolettre :global(form) { text-align: left; }
+</style>

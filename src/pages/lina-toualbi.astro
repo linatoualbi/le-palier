@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import { R } from '../lib/site';
+const schema = [{ '@type': 'ProfilePage', mainEntity: { '@id': new URL('/lina-toualbi/#agent', Astro.site).href } }];
+---
+<Base titre={`${R.nomCourtier}, ${R.titre.toLowerCase()} à Montréal`} description={`${R.nomCourtier}, ${R.titre.toLowerCase()} chez ${R.agence}. Négociation créative, accompagnement sur mesure, dans le Grand Montréal.`} schema={schema}>
+  <div class="wrap">
+    <FilAriane items={[['Lina Toualbi', '/lina-toualbi/']]} />
+    <section class="intro">
+      <div class="photo-vide portrait">Photographie professionnelle (lumière naturelle)</div>
+      <div class="prose">
+        <p class="lbl">Derrière Le Palier</p>
+        <h1>{R.nomCourtier}</h1>
+        <p class="titre">{R.titre} · {R.agence}{R.permis ? ` · permis OACIQ ${R.permis}` : ''}</p>
+        <p class="citation serif">« Chaque propriété a son potentiel. Mon travail ? Savoir le révéler au bon acheteur. »</p>
+      </div>
+    </section>
+    <div class="prose corps">
+      <h2>Mon <em>parcours</em></h2>
+      <p>[À compléter par Lina : son histoire, en quelques paragraphes écrits avec elle. Faits confirmés : 7 ans en immobilier ; un parcours précédent dans le service à la clientèle haut de gamme et la vente.]</p>
+      <h2>Ma <em>philosophie</em></h2>
+      <p>Un projet immobilier se mène avec franchise. Je vous dis ce que je vois, même quand ce n’est pas ce qu’on espère entendre, parce que c’est ce qui protège vos intérêts.</p>
+      <h2>Ma <em>méthode</em></h2>
+      <p><strong>Pour vendre :</strong> un prix juste, établi à partir des ventes comparables et de la concurrence ; une présentation soignée ; une visibilité active, en ligne et auprès des courtiers.</p>
+      <p><strong>Pour acheter :</strong> une lecture honnête de chaque propriété et une négociation créative, pensée pour se démarquer sans surpayer.</p>
+      <h2>Mes <em>quartiers</em></h2>
+      <p>J’accompagne mes clients sur l’île, la Rive-Nord et la Rive-Sud : Rosemont, Villeray, le Plateau, le Mile End, Hochelaga-Maisonneuve, Outremont, Verdun, Longueuil, Brossard, Saint-Lambert, Laval, Repentigny, Terrebonne.</p>
+      <h2>Me <em>joindre</em></h2>
+      <p><a href={`tel:${R.telephone.replace(/\D/g, '')}`}>{R.telephone}</a> · <a href={`mailto:${R.courriel}`}>{R.courriel}</a> · <a href={R.instagram}>Instagram</a></p>
+      <p><a class="btn btn-plein" href={R.rendezVous}>Prendre rendez-vous</a></p>
+      <p class="citation serif">« Installez-vous confortablement, je m’occupe du reste. »</p>
+    </div>
+  </div>
+</Base>
+<style>
+  .intro { display: grid; gap: 48px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); align-items: center; margin-top: 24px; }
+  .portrait { aspect-ratio: 4 / 5; max-height: 600px; }
+  .titre { font-size: 15px; letter-spacing: .04em; }
+  .citation { font-size: 26px; font-style: italic; color: var(--chocolat); line-height: 1.35; }
+  .corps { padding-bottom: 80px; }
+</style>

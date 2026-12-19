@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import Formulaire from '../components/Formulaire.astro';
+---
+<Base titre="L’infolettre du dimanche" description="Une adresse, un quartier, une lecture du marché immobilier montréalais. Un courriel par semaine.">
+  <div class="wrap prose" style="padding-block: 64px 96px">
+    <p class="lbl">L’infolettre</p><h1>Le dimanche, <em>avec Le Palier</em></h1>
+    <p>Une adresse, un quartier, une lecture du marché. Un courriel par semaine, rien de plus.</p>
+    <Formulaire type="infolettre" bouton="S’abonner" etiquettes="infolettre" />
+  </div>
+</Base>

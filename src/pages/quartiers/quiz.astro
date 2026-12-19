@@ -1,0 +1,117 @@
+---
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { visibles, REGIONS } from '../../lib/site';
+const types: Record<string, string> = { condo: 'condos', plex: 'plex', 'maison-de-ville': 'maisons de ville', maison: 'maisons' };
+const quartiers = (await visibles('quartiers')).map((q) => ({
+  id: q.id, nom: q.data.nom, region: q.data.region, regionLabel: REGIONS[q.data.region],
+  p: q.data.profil, types: q.data.typesProprietes.map((t) => types[t]).join(', '), accroche: q.data.accroche,
+}));
+---
+<Base titre="Quiz : quel quartier de Montréal est fait pour vous ?" description="Neuf questions sur votre façon de vivre, trois quartiers recommandés avec un score indicatif. Montréal, Rive-Nord et Rive-Sud.">
+  <div class="wrap quiz-wrap">
+    <FilAriane items={[['Quartiers', '/quartiers/'], ['Quiz', '/quartiers/quiz/']]} />
+    <div id="quiz" class="quiz" data-quartiers={JSON.stringify(quartiers)}>
+      <noscript><p>Le quiz demande JavaScript. Vous pouvez aussi <a href="/quartiers/">parcourir les quartiers</a>.</p></noscript>
+    </div>
+    <div id="envoi" hidden>
+      <h2>Recevoir mes résultats</h2>
+      <form id="form-quiz" class="envoi">
+        <label for="qz-prenom">Prénom</label><input id="qz-prenom" name="prenom" autocomplete="given-name" />
+        <label for="qz-mail">Courriel</label><input id="qz-mail" name="courriel" type="email" autocomplete="email" required />
+        <label class="consent"><input type="checkbox" name="consentement" value="oui" required /> J’accepte de recevoir mes résultats et l’infolettre. Désinscription en un clic. <a href="/confidentialite/">Politique de confidentialité</a></label>
+        <button class="btn btn-plein">M’envoyer mes résultats</button>
+        <p class="etat" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</Base>
+<style>
+  .quiz-wrap { max-width: 760px; padding-bottom: 80px; }
+  .quiz :global(.opts) { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; }
+  .quiz :global(.opt) { font: inherit; text-align: left; min-height: 54px; padding: 12px 18px; background: #fff; border: 1px solid var(--champagne); cursor: pointer; color: var(--onyx); }
+  .quiz :global(.opt:hover) { background: var(--sable); }
+  .quiz :global(.barre) { height: 3px; background: var(--sable); margin: 10px 0 24px; }
+  .quiz :global(.barre span) { display: block; height: 3px; background: var(--champagne); }
+  .quiz :global(.res) { background: #fff; border-top: 2px solid var(--champagne); padding: 22px; margin: 18px 0; }
+  .quiz :global(.res-tete) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .quiz :global(.res h2) { margin: 0; }
+  .quiz :global(.score) { font-family: var(--serif); font-size: 32px; color: var(--chocolat); }
+  .envoi { display: flex; flex-direction: column; gap: 8px; background: var(--sable); padding: 22px; }
+  .consent { display: flex; gap: 10px; font-size: 13px; margin: 8px 0; }
+  .consent input { width: 20px; min-height: 20px; }
+  .envoi .btn { align-self: flex-start; }
+</style>
+<script>
+  type Q = { id: string; nom: string; region: string; regionLabel: string; p: Record<string, number>; types: string; accroche: string };
+  const root = document.getElementById('quiz')!;
+  const H: Q[] = JSON.parse(root.dataset.quartiers || '[]');
+  const DIMS = ['animation', 'nature', 'cafesCulture', 'calme', 'espace', 'transport', 'voiture', 'budget'];
+  const LABELS: Record<string, string> = { animation: 'l’animation de quartier', nature: 'les espaces verts', cafesCulture: 'les cafés et la culture', calme: 'le calme', espace: 'l’espace et la cour', transport: 'le transport en commun', voiture: 'la facilité en voiture', budget: 'votre budget indicatif' };
+  type Cible = Record<string, [number, number]> & { reg?: any };
+  const QUESTIONS: { t: string; o: [string, Cible][] }[] = [
+    { t: 'Où aimeriez-vous vivre ?', o: [['Sur l’île de Montréal', { reg: 'mtl' } as any], ['Rive-Nord', { reg: 'nord' } as any], ['Rive-Sud', { reg: 'sud' } as any], ['Peu importe', {} as any]] },
+    { t: 'Votre soirée idéale ?', o: [['Une terrasse animée', { animation: [3, 2] }], ['Un souper tranquille à la maison', { calme: [3, 2] }], ['Une expo ou un spectacle', { cafesCulture: [3, 2] }], ['Une balade au parc', { nature: [3, 2] }]] },
+    { t: 'L’ambiance recherchée ?', o: [['Vivante et urbaine', { animation: [3, 2], calme: [0, 1] }], ['Un village en ville', { animation: [2, 1], calme: [2, 1] }], ['Paisible et résidentielle', { calme: [3, 2], animation: [0, 1] }]] },
+    { t: 'Votre budget, à titre indicatif ?', o: [['Plus accessible', { budget: [1, 2] }], ['Intermédiaire', { budget: [2, 2] }], ['Haut de gamme', { budget: [3, 2] }]] },
+    { t: 'Quel type de propriété ?', o: [['Un condo', { espace: [0, 2] }], ['Un plex', { espace: [1, 2] }], ['Une maison avec cour', { espace: [3, 2] }]] },
+    { t: 'Comment vous déplacez-vous ?', o: [['À pied et en métro', { transport: [3, 2], voiture: [0, 1] }], ['À vélo', { transport: [2, 1], voiture: [0, 1] }], ['En voiture', { voiture: [3, 2] }]] },
+    { t: 'Vos commerces préférés ?', o: [['Cafés et boutiques indépendantes', { cafesCulture: [3, 2] }], ['Restos et vie de soirée', { animation: [3, 2] }], ['Grandes surfaces pratiques', { voiture: [3, 1], cafesCulture: [1, 1] }]] },
+    { t: 'Les espaces verts, pour vous ?', o: [['Essentiels', { nature: [3, 2] }], ['Appréciés', { nature: [2, 1] }], ['Secondaires', {} as any]] },
+    { t: 'Les services à distance de marche ?', o: [['Indispensables', { transport: [3, 1], cafesCulture: [2, 1] }], ['Un plus', { transport: [2, 1] }], ['Pas nécessaires', { voiture: [2, 1] }]] },
+  ];
+  let step = 0; let ans: Cible[] = []; let top: any[] = [];
+  const m = (n: string, d = {}) => (window as any).mesurer?.(n, d);
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as any)[c]);
+
+  function scorer() {
+    const targets: Record<string, [number, number][]> = {}; let reg: string | null = null;
+    ans.forEach((a) => Object.entries(a).forEach(([k, v]) => { if (k === 'reg') reg = v as any; else (targets[k] ||= []).push(v as any); }));
+    return H.map((q) => {
+      let sum = 0, w = 0; const fits: [number, string][] = [];
+      Object.entries(targets).forEach(([k, l]) => l.forEach(([t, wt]) => { const s = 1 - Math.abs((q.p[k] ?? 1) - t) / 3; sum += s * wt; w += wt; fits.push([s * wt, k]); }));
+      let score = w ? (sum / w) * 100 : 50;
+      if (reg && reg !== q.region) score *= 0.75;
+      const why = [...new Set(fits.sort((a, b) => b[0] - a[0]).map((f) => f[1]))].slice(0, 2).map((k) => LABELS[k]);
+      return { ...q, score: Math.round(score), why };
+    }).sort((a, b) => b.score - a.score).slice(0, 3);
+  }
+
+  function rendre() {
+    if (step === 0 && ans.length === 0) m('quiz_commence');
+    if (step < QUESTIONS.length) {
+      const q = QUESTIONS[step];
+      root.innerHTML = `<p class="lbl">Le quiz · question ${step + 1} sur ${QUESTIONS.length}</p>
+        <div class="barre"><span style="width:${(step / QUESTIONS.length) * 100}%"></span></div>
+        <h1>${esc(q.t)}</h1><div class="opts">${q.o.map(([l], i) => `<button class="opt" data-i="${i}">${esc(l)}</button>`).join('')}</div>
+        ${step > 0 ? '<button class="btn" data-retour>← Retour</button>' : ''}`;
+      root.querySelectorAll<HTMLButtonElement>('.opt').forEach((b) => b.onclick = () => { ans.push(q.o[+b.dataset.i!][1]); step++; rendre(); root.querySelector('h1')?.focus(); });
+      root.querySelector<HTMLButtonElement>('[data-retour]')?.addEventListener('click', () => { ans.pop(); step--; rendre(); });
+      return;
+    }
+    top = scorer();
+    m('quiz_termine', { q1: top[0]?.id, q2: top[1]?.id, q3: top[2]?.id });
+    root.innerHTML = `<p class="lbl">Vos résultats</p><h1>Trois quartiers <em>à visiter</em></h1>
+      <p>Le pourcentage est un score indicatif de compatibilité avec vos réponses, pas une évaluation du marché.</p>
+      ${top.map((r) => `<div class="res"><div class="res-tete"><h2>${esc(r.nom)}</h2><span class="score">${r.score} %</span></div>
+        <p class="lbl">${esc(r.regionLabel)}</p><p><strong>Pourquoi :</strong> il répond surtout à vos attentes sur ${r.why.join(' et ')}.</p>
+        ${r.types ? `<p><strong>Propriétés :</strong> ${esc(r.types)}.</p>` : ''}${r.accroche ? `<p>${esc(r.accroche)}</p>` : ''}
+        <a href="/quartiers/${r.id}/">Lire la fiche ${esc(r.nom)} →</a></div>`).join('')}
+      <button class="btn" data-recommencer>Recommencer le quiz</button>`;
+    root.querySelector<HTMLButtonElement>('[data-recommencer]')!.onclick = () => { step = 0; ans = []; document.getElementById('envoi')!.hidden = true; rendre(); };
+    document.getElementById('envoi')!.hidden = false;
+  }
+
+  document.getElementById('form-quiz')!.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target as HTMLFormElement; const etat = f.querySelector('.etat')!;
+    const data = { ...Object.fromEntries(new FormData(f).entries()), formulaire: 'quiz', page: location.pathname,
+      etiquettes: ['quiz-quartier', ...top.map((r) => `quartier-${r.id}`)].join(','), message: `Résultats du quiz : ${top.map((r) => `${r.nom} (${r.score} %)`).join(', ')}` };
+    etat.textContent = 'Envoi…';
+    const r = await fetch('/api/lead/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then((x) => x.json()).catch(() => ({ ok: false }));
+    etat.textContent = r.ok ? 'Merci ! Vos résultats arrivent par courriel.' : (r.erreur || 'Envoi impossible pour le moment.');
+    if (r.ok) m('formulaire_envoye', { formulaire: 'quiz' });
+  });
+
+  H.length ? rendre() : (root.innerHTML = '<p>Le quiz sera disponible dès la publication des fiches quartiers.</p>');
+</script>

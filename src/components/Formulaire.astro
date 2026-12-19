@@ -1,0 +1,85 @@
+---
+/**
+ * Formulaire unique, configurable. Envoie vers /api/lead/ (Follow Up Boss).
+ * type : guide | infolettre | evaluation | achat | contact | comparables | partenaire
+ */
+interface Props {
+  type: string;
+  titre?: string;
+  bouton?: string;
+  etiquettes?: string;
+  champs?: ('prenom' | 'nom' | 'telephone' | 'projet' | 'delai' | 'adresse' | 'typePropriete' | 'quartiers' | 'budget' | 'message')[];
+  fichier?: string;
+  compact?: boolean;
+}
+const { type, titre, bouton = 'Envoyer', etiquettes = '', champs = ['prenom'], fichier, compact = false } = Astro.props;
+const id = `f-${type}-${Math.random().toString(36).slice(2, 7)}`;
+const has = (c: string) => champs.includes(c as any);
+---
+<form class:list={['formulaire', { compact }]} method="post" action="/api/lead/" data-formulaire data-fichier={fichier}>
+  {titre && <h3>{titre}</h3>}
+  <input type="hidden" name="formulaire" value={type} />
+  <input type="hidden" name="etiquettes" value={etiquettes} />
+  <input type="hidden" name="page" value={Astro.url.pathname} />
+  <div class="visually-hidden" aria-hidden="true"><label>Ne pas remplir <input name="site_web" tabindex="-1" autocomplete="off" /></label></div>
+  <div class="champs">
+    {has('prenom') && <div><label for={`${id}-prenom`}>Prénom</label><input id={`${id}-prenom`} name="prenom" autocomplete="given-name" required /></div>}
+    {has('nom') && <div><label for={`${id}-nom`}>Nom</label><input id={`${id}-nom`} name="nom" autocomplete="family-name" /></div>}
+    <div><label for={`${id}-courriel`}>Courriel</label><input id={`${id}-courriel`} name="courriel" type="email" autocomplete="email" required /></div>
+    {has('telephone') && <div><label for={`${id}-tel`}>Téléphone (facultatif)</label><input id={`${id}-tel`} name="telephone" type="tel" autocomplete="tel" /></div>}
+    {has('projet') && (
+      <div><label for={`${id}-projet`}>Votre projet</label>
+        <select id={`${id}-projet`} name="projet"><option>Acheter</option><option>Vendre</option><option>Acheter et vendre</option><option>Je m’informe</option></select></div>
+    )}
+    {has('delai') && (
+      <div><label for={`${id}-delai`}>Délai (facultatif)</label>
+        <select id={`${id}-delai`} name="delai"><option value="">—</option><option>Moins de 3 mois</option><option>3 à 6 mois</option><option>6 à 12 mois</option><option>Plus tard</option></select></div>
+    )}
+    {has('adresse') && <div><label for={`${id}-adresse`}>Adresse de la propriété</label><input id={`${id}-adresse`} name="adresse" autocomplete="street-address" /></div>}
+    {has('typePropriete') && (
+      <div><label for={`${id}-type`}>Type de propriété</label>
+        <select id={`${id}-type`} name="typePropriete"><option>Condo</option><option>Plex</option><option>Maison</option><option>Maison de ville</option><option>Autre</option></select></div>
+    )}
+    {has('quartiers') && <div><label for={`${id}-q`}>Quartiers visés</label><input id={`${id}-q`} name="quartiers" /></div>}
+    {has('budget') && <div><label for={`${id}-b`}>Budget indicatif (facultatif)</label><input id={`${id}-b`} name="budget" /></div>}
+    {has('message') && <div class="large"><label for={`${id}-m`}>Message</label><textarea id={`${id}-m`} name="message" rows="4"></textarea></div>}
+  </div>
+  <label class="consentement">
+    <input type="checkbox" name="consentement" value="oui" required />
+    <span>J’accepte que mes coordonnées soient utilisées pour répondre à ma demande et m’envoyer l’infolettre. Je peux me désinscrire en tout temps. <a href="/confidentialite/">Politique de confidentialité</a></span>
+  </label>
+  <button class="btn btn-plein" type="submit">{bouton}</button>
+  <p class="etat" role="status" aria-live="polite"></p>
+</form>
+<style>
+  .formulaire { display: flex; flex-direction: column; gap: 16px; }
+  .formulaire h3 { margin: 0; }
+  .champs { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .champs label { display: block; margin-bottom: 4px; }
+  .large { grid-column: 1 / -1; }
+  .consentement { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; }
+  .consentement input { width: 20px; min-height: 20px; margin-top: 2px; flex: 0 0 auto; }
+  .formulaire .btn { align-self: flex-start; }
+  .etat { margin: 0; font-size: 14px; }
+</style>
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-formulaire]').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const etat = form.querySelector('.etat') as HTMLElement;
+      const data = Object.fromEntries(new FormData(form).entries());
+      etat.textContent = 'Envoi…';
+      try {
+        const r = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.erreur);
+        (window as any).mesurer?.('formulaire_envoye', { formulaire: data.formulaire });
+        const f = form.dataset.fichier;
+        etat.innerHTML = f ? `Merci ! <a href="${f}" download>Téléchargez votre guide ici</a>. Une copie arrive aussi par courriel.` : 'Merci ! Je vous réponds rapidement.';
+        form.reset();
+      } catch (err: any) {
+        etat.textContent = err?.message || 'Envoi impossible. Écrivez-nous directement.';
+      }
+    });
+  });
+</script>

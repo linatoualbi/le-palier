@@ -1,0 +1,16 @@
+---
+const { points = [], date } = Astro.props as { points: string[]; date?: string };
+---
+{points.length > 0 && (
+  <aside class="en-bref" aria-label="En bref">
+    <p class="lbl">En bref</p>
+    <ul>{points.map((p) => <li>{p}</li>)}</ul>
+    {date && <p class="maj">Mis à jour le {date}</p>}
+  </aside>
+)}
+<style>
+  .en-bref { border-top: 2px solid var(--champagne); background: #fff; padding: 22px 26px; margin: 28px 0; max-width: 720px; }
+  .en-bref ul { margin: 10px 0 0; padding-left: 20px; }
+  .en-bref li { margin-bottom: 6px; }
+  .maj { font-size: 13px; margin: 12px 0 0; opacity: .8; }
+</style>

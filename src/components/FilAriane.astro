@@ -1,0 +1,18 @@
+---
+import JsonLd from './JsonLd.astro';
+const { items } = Astro.props as { items: [string, string][] };
+const all: [string, string][] = [['Accueil', '/'], ...items];
+const data = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: all.map(([name, href], i) => ({ '@type': 'ListItem', position: i + 1, name, item: new URL(href, Astro.site).href })),
+};
+---
+<nav aria-label="Fil d'Ariane" class="ariane">
+  <ol>{all.map(([name, href], i) => <li>{i < all.length - 1 ? <a href={href}>{name}</a> : <span aria-current="page">{name}</span>}</li>)}</ol>
+</nav>
+<JsonLd data={data} />
+<style>
+  .ariane ol { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 28px 0 0; font-size: 13px; }
+  .ariane li + li::before { content: '/'; margin-right: 6px; color: var(--champagne); }
+</style>

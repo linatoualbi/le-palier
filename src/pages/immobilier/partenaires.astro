@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Formulaire from '../../components/Formulaire.astro';
+const p = await getCollection('partenaires');
+const cats: Record<string, string> = { hypotheque: 'Courtiers hypothécaires', inspection: 'Inspecteurs en bâtiment', notaire: 'Notaires', autre: 'Autres professionnels' };
+---
+<Base titre="Partenaires de confiance pour votre projet immobilier" description="Courtiers hypothécaires, inspecteurs et notaires recommandés, avec la nature de chaque relation commerciale affichée en toute transparence.">
+  <div class="wrap">
+    <FilAriane items={[['Immobilier', '/immobilier/'], ['Partenaires', '/immobilier/partenaires/']]} />
+    <header class="prose"><p class="lbl">Partenaires</p><h1>Des professionnels <em>de confiance</em></h1><p>Pour chaque partenaire, la relation commerciale est indiquée : aucune, ou une rétribution de référencement. Vous restez libre de choisir vos professionnels.</p></header>
+    {Object.entries(cats).map(([k, label]) => {
+      const l = p.filter((x) => x.data.categorie === k);
+      return l.length > 0 && (
+        <section><h2>{label}</h2><div class="grille">{l.map((x) => (
+          <article class="pa"><h3>{x.data.nom}</h3>{x.data.entreprise && <p class="lbl">{x.data.entreprise}</p>}<p>{x.data.description}</p>
+            <p class="rel">{x.data.relation === 'aucune' ? 'Aucune relation commerciale' : 'Rétribution de référencement'}</p></article>
+        ))}</div></section>
+      );
+    })}
+    {p.length === 0 && <p>Le répertoire est en préparation.</p>}
+    <p>Pour trouver un notaire, consultez aussi le <a href="https://www.cnq.org/" rel="noopener">répertoire de la Chambre des notaires du Québec</a>.</p>
+    <section class="fond-sable mise">
+      <h2>Être mis en contact</h2>
+      <Formulaire type="partenaire" bouton="Être mis en contact" etiquettes="partenaire" champs={['prenom', 'telephone', 'message']} />
+    </section>
+  </div>
+</Base>
+<style>
+  .pa { background: #fff; border-top: 2px solid var(--champagne); padding: 24px; }
+  .pa h3 { margin: 0 0 4px; }
+  .rel { font-size: 13px; border-top: 1px solid var(--sable); padding-top: 10px; }
+  .mise { padding: clamp(24px, 4vw, 44px); margin: 56px 0; }
+  .mise h2 { margin-top: 0; }
+</style>

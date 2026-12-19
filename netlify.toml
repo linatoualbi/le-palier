@@ -1,0 +1,20 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Redirections 301 : ajouter ici (ex. ancien site linavendu.com)
+# [[redirects]]
+#   from = "https://linavendu.com/*"
+#   to = "https://lepalier.ca/:splat"
+#   status = 301
+#   force = true

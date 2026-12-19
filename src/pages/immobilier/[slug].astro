@@ -1,0 +1,32 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import EnBref from '../../components/EnBref.astro';
+import Faq from '../../components/Faq.astro';
+import Sources from '../../components/Sources.astro';
+import Auteur from '../../components/Auteur.astro';
+import Appel from '../../components/Appel.astro';
+import { visibles, dateFr } from '../../lib/site';
+export async function getStaticPaths() {
+  return (await visibles('immobilier')).map((p) => ({ params: { slug: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const d = p.data;
+const { Content } = await render(p);
+const schema: object[] = [{ '@type': 'WebPage', name: d.titre, inLanguage: 'fr-CA', dateModified: d.miseAJour?.toISOString(), author: { '@id': new URL('/lina-toualbi/#agent', Astro.site).href } }];
+if (d.faq.length) schema.push({ '@type': 'FAQPage', mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.reponse } })) });
+---
+<Base titre={d.seo?.titre || d.titre} description={d.seo?.description || d.chapeau} schema={schema}>
+  <article class="wrap">
+    <FilAriane items={[['Immobilier', '/immobilier/'], [d.titre, `/immobilier/${p.id}/`]]} />
+    <header class="prose"><p class="lbl">Immobilier</p><h1>{d.titre}</h1>{d.chapeau && <p class="chapeau">{d.chapeau}</p>}</header>
+    <EnBref points={d.enBref} date={dateFr(d.miseAJour)} />
+    <div class="prose"><Content /></div>
+    <Appel type={d.appel} />
+    <Faq items={d.faq} />
+    <Sources items={d.sources} />
+    <Auteur />
+  </article>
+</Base>
+<style>.chapeau { font-size: 20px; }</style>

@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { R } from '../lib/site';
+---
+<Base titre="Politique de confidentialité">
+  <div class="wrap prose" style="padding-block: 56px 96px">
+    <h1>Politique de <em>confidentialité</em></h1>
+    <p><em>Modèle à faire relire avant la mise en ligne. Dernière mise à jour : [date].</em></p>
+    <h2>Responsable de la protection des renseignements personnels</h2>
+    <p>{R.nomCourtier}, {R.courriel}, {R.telephone}. Écrivez-nous pour toute question, pour consulter, corriger ou retirer vos renseignements, ou pour retirer votre consentement.</p>
+    <h2>Ce que nous recueillons</h2>
+    <p>Uniquement ce que vous inscrivez dans un formulaire (prénom, nom, courriel, téléphone, détails de votre projet), et, si vous l’acceptez, des statistiques de visite anonymisées.</p>
+    <h2>Pourquoi</h2>
+    <p>Pour répondre à votre demande, vous envoyer le guide ou les résultats demandés et, si vous l’avez accepté, l’infolettre.</p>
+    <h2>Qui y a accès</h2>
+    <p>{R.nomCourtier} et les fournisseurs qui hébergent ces données pour nous : Follow Up Boss (gestion des contacts), Netlify (hébergement du site), Calendly (rendez-vous), Google Analytics (statistiques, seulement avec votre consentement). Certains de ces fournisseurs conservent les données à l’extérieur du Québec ; une évaluation des facteurs relatifs à la vie privée a été réalisée avant ce transfert. [À confirmer]</p>
+    <h2>Conservation</h2>
+    <p>[Durée à préciser], puis suppression ou anonymisation.</p>
+    <h2>Témoins</h2>
+    <p>Aucun témoin de mesure n’est déposé sans votre accord. Vous pouvez changer d’avis en tout temps avec le lien « Gérer les témoins » en bas de page.</p>
+    <h2>Incident de confidentialité</h2>
+    <p>En cas d’incident présentant un risque de préjudice sérieux, nous avisons les personnes concernées et la Commission d’accès à l’information.</p>
+  </div>
+</Base>

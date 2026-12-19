@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Formulaire from '../../components/Formulaire.astro';
+import { dateFr } from '../../lib/site';
+const tx = (await getCollection('transactions')).filter((t) => t.data.publiable).sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0));
+const quartiers = Object.fromEntries((await getCollection('quartiers')).map((q) => [q.id, q.data.nom]));
+const fmt = new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
+const types: Record<string, string> = { condo: 'Condo', plex: 'Plex', maison: 'Maison', 'maison-de-ville': 'Maison de ville' };
+---
+<Base titre="Transactions réalisées" description="Propriétés vendues et achetées avec Lina Toualbi, courtier immobilier résidentiel dans le Grand Montréal.">
+  <div class="wrap">
+    <FilAriane items={[['Immobilier', '/immobilier/'], ['Transactions', '/immobilier/transactions/']]} />
+    <header class="prose"><p class="lbl">Portfolio</p><h1>Transactions <em>réalisées</em></h1><p>Chaque transaction est publiée avec l’accord du client. Le prix n’apparaît que lorsqu’il a été autorisé.</p></header>
+    <div class="filtres" role="group" aria-label="Filtrer">
+      <button class="btn" data-f="">Toutes</button><button class="btn" data-f="vendue">Vendues</button><button class="btn" data-f="achetee">Achetées</button>
+    </div>
+    <div class="grille">
+      {tx.map((t) => (
+        <article class="tx" data-type={t.data.type}>
+          {t.data.photo?.src ? <Image src={t.data.photo.src} alt={t.data.photo.alt} widths={[400, 800]} sizes="(max-width: 700px) 100vw, 33vw" /> : <div class="photo-vide v"></div>}
+          <p class="lbl">{t.data.type === 'vendue' ? 'Vendue' : 'Achetée'} · {types[t.data.propriete]}{t.data.quartier && quartiers[t.data.quartier] ? ` · ${quartiers[t.data.quartier]}` : ''}</p>
+          <h2>{t.data.prixAutorise && t.data.prix ? fmt.format(t.data.prix) : t.data.titre}</h2>
+          <p class="petit">{t.data.role === 'vendeur' ? 'Courtier du vendeur' : 'Courtier de l’acheteur'}{t.data.date && ` · ${dateFr(t.data.date)}`}</p>
+          {t.data.etudeDeCas && <p>{t.data.etudeDeCas}</p>}
+        </article>
+      ))}
+    </div>
+    {tx.length === 0 && <p>Le portfolio est en préparation.</p>}
+    <section class="fond-sable comp">
+      <h2>Demander des <em>comparables</em></h2>
+      <p>Les ventes récentes près de chez vous, analysées pour votre propriété.</p>
+      <Formulaire type="comparables" bouton="Recevoir des comparables" etiquettes="vendeur,comparables" champs={['prenom', 'telephone', 'adresse']} />
+    </section>
+  </div>
+</Base>
+<style>
+  .filtres { display: flex; flex-wrap: wrap; gap: 10px; margin: 32px 0; }
+  .tx :global(img), .v { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
+  .tx h2 { font-size: 30px; margin: 6px 0; }
+  .petit { font-size: 14px; margin: 0; }
+  .comp { padding: clamp(24px, 4vw, 44px); margin: 64px 0; }
+  .comp h2 { margin-top: 0; }
+</style>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-f]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll<HTMLElement>('.tx').forEach((t) => (t.hidden = !!b.dataset.f && t.dataset.type !== b.dataset.f));
+  }));
+</script>

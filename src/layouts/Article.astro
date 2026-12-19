@@ -1,0 +1,89 @@
+---
+import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import Base from './Base.astro';
+import FilAriane from '../components/FilAriane.astro';
+import EnBref from '../components/EnBref.astro';
+import Faq from '../components/Faq.astro';
+import Sources from '../components/Sources.astro';
+import Auteur from '../components/Auteur.astro';
+import Appel from '../components/Appel.astro';
+import CarteArticle from '../components/CarteArticle.astro';
+import { CATEGORIES, SILOS, dateFr, tempsLecture, visibles, urlArticle } from '../lib/site';
+
+const { e, ariane } = Astro.props as { e: CollectionEntry<'articles'>; ariane: [string, string][] };
+const { Content } = await render(e);
+const d = e.data;
+const lecture = tempsLecture(e.body ?? '');
+const url = new URL(urlArticle(e), Astro.site).href;
+const autres = (await visibles('articles')).filter((a) => a.id !== e.id && (a.data.categorie === d.categorie || a.data.quartiers.some((q) => d.quartiers.includes(q)))).slice(0, 3);
+const schema: object[] = [
+  {
+    '@type': 'BlogPosting',
+    headline: d.titre,
+    description: d.seo?.description || d.chapeau,
+    inLanguage: 'fr-CA',
+    datePublished: d.publication?.toISOString(),
+    dateModified: (d.miseAJour ?? d.publication)?.toISOString(),
+    author: { '@id': new URL('/lina-toualbi/#agent', Astro.site).href },
+    publisher: { '@id': new URL('/#organisation', Astro.site).href },
+    mainEntityOfPage: url,
+    articleSection: CATEGORIES[d.categorie]?.label,
+    citation: d.sources.filter((s) => s.url).map((s) => s.url),
+  },
+];
+if (d.faq.length) schema.push({ '@type': 'FAQPage', mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.reponse } })) });
+const appel = d.silo === 'immobilier' ? 'rendez-vous' : d.silo === 'quartiers' ? 'guide-acheteur' : undefined;
+---
+<Base titre={d.seo?.titre || d.titre} description={d.seo?.description || d.chapeau} type="article" schema={schema}>
+  <article class="wrap">
+    <FilAriane items={[...ariane, [d.titre, urlArticle(e)]]} />
+    <header class="tete prose">
+      <p class="lbl">{SILOS[d.silo]} · {CATEGORIES[d.categorie]?.label}</p>
+      <h1>{d.titre}</h1>
+      {d.chapeau && <p class="chapeau">{d.chapeau}</p>}
+      <p class="meta">Par <a href="/lina-toualbi/">Lina Toualbi</a>{d.publication && <> · publié le {dateFr(d.publication)}</>}{d.miseAJour && <> · mis à jour le {dateFr(d.miseAJour)}</>} · {lecture} min de lecture</p>
+    </header>
+    {d.couverture?.src && (
+      <figure class="couv">
+        <Image src={d.couverture.src} alt={d.couverture.alt} widths={[800, 1280, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
+        {d.couverture.credit && <figcaption>{d.couverture.credit}</figcaption>}
+      </figure>
+    )}
+    <EnBref points={d.enBref} date={dateFr(d.miseAJour ?? d.publication)} />
+    <div class="prose corps"><Content /></div>
+    <Faq items={d.faq} />
+    <Sources items={d.sources} />
+    <Auteur />
+    <div class="partage">
+      <span class="lbl">Partager</span>
+      <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} rel="noopener" target="_blank">Facebook</a>
+      <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`} rel="noopener" target="_blank">LinkedIn</a>
+      <a href={`mailto:?subject=${encodeURIComponent(d.titre)}&body=${encodeURIComponent(url)}`}>Courriel</a>
+      <button type="button" class="copier" data-url={url}>Copier le lien</button>
+    </div>
+    {appel && <Appel type={appel} />}
+    {autres.length > 0 && (
+      <section class="section">
+        <h2>À lire <em>aussi</em></h2>
+        <div class="grille">{autres.map((a) => <CarteArticle e={a} />)}</div>
+      </section>
+    )}
+  </article>
+</Base>
+<style>
+  .tete { margin-top: 24px; }
+  .chapeau { font-size: 21px; line-height: 1.5; }
+  .meta { font-size: 14px; opacity: .85; }
+  .couv { margin: 32px 0 0; }
+  .couv :global(img) { width: 100%; max-height: 720px; object-fit: cover; }
+  figcaption { font-size: 12px; margin-top: 6px; opacity: .8; }
+  .corps :global(h2) { font-size: clamp(28px, 3vw, 40px); }
+  .partage { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; font-size: 14px; }
+  .copier { background: none; border: 0; text-decoration: underline; color: var(--chocolat); cursor: pointer; font: inherit; padding: 0; min-height: 44px; }
+</style>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copier').forEach((b) =>
+    b.addEventListener('click', async () => { await navigator.clipboard.writeText(b.dataset.url!); b.textContent = 'Lien copié'; })
+  );
+</script>

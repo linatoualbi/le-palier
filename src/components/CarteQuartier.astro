@@ -1,0 +1,18 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+const { q } = Astro.props as { q: CollectionEntry<'quartiers'> };
+const c = q.data.couverture;
+---
+<a class="cq" href={`/quartiers/${q.id}/`} data-region={q.data.region}>
+  {c?.src ? <Image src={c.src} alt={c.alt} widths={[300, 600]} sizes="(max-width: 700px) 50vw, 20vw" /> : <div class="photo-vide v" aria-hidden="true"></div>}
+  <h3>{q.data.nom}</h3>
+  {q.data.accroche && <span>{q.data.accroche}</span>}
+</a>
+<style>
+  .cq { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; }
+  .cq :global(img), .v { aspect-ratio: 3 / 4; object-fit: cover; width: 100%; }
+  .cq h3 { margin: 4px 0 0; font-size: 28px; color: inherit; }
+  .cq span { font-size: 14px; opacity: .85; }
+  .cq:hover h3 { text-decoration: underline; }
+</style>

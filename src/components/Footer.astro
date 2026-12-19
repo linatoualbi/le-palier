@@ -1,0 +1,46 @@
+---
+import { SITE_NAME, SIGNATURE, R } from '../lib/site';
+const annee = new Date().getFullYear();
+---
+<footer class="pied">
+  <div class="wrap pied-grille">
+    <div>
+      <p class="serif pied-logo">{SITE_NAME}</p>
+      <p class="petit">{SIGNATURE}.</p>
+    </div>
+    <div class="col">
+      <span class="lbl champagne">Rubriques</span>
+      <a href="/immobilier/">Immobilier</a><a href="/quartiers/">Quartiers</a><a href="/vivre/">Vivre Montréal</a><a href="/journal/">Le Journal</a><a href="/guides/">Guides gratuits</a>
+    </div>
+    <div class="col">
+      <span class="lbl champagne">Contact</span>
+      <a href={`tel:${R.telephone.replace(/\D/g, '')}`}>{R.telephone}</a>
+      <a href={`mailto:${R.courriel}`}>{R.courriel}</a>
+      <a href={R.instagram} rel="noopener">Instagram</a>
+      <a href={R.rendezVous} rel="noopener">Prendre rendez-vous</a>
+    </div>
+    <div class="petit">
+      <!-- Mentions exigées par l'OACIQ : nom tel qu'au permis, type de permis, agence et type d'agence -->
+      <p>{R.nomCourtier}, {R.titre.toLowerCase()}{R.permis ? ` (permis OACIQ ${R.permis})` : ''}. {R.agence}, {R.mentionAgence.toLowerCase()}.</p>
+      <p>Les contenus sont informatifs et ne remplacent pas un avis professionnel adapté à votre situation.</p>
+    </div>
+  </div>
+  <div class="wrap pied-bas">
+    <span>© {annee} {SITE_NAME}</span>
+    <a href="/confidentialite/">Confidentialité</a>
+    <a href="/mentions-legales/">Mentions légales</a>
+    <a href="/accessibilite/">Accessibilité</a>
+    <button type="button" class="lien-temoins" data-temoins-ouvrir>Gérer les témoins</button>
+  </div>
+</footer>
+<style>
+  .pied { background: var(--onyx); color: var(--ivoire); padding: 64px 0 28px; margin-top: 0; }
+  .pied a, .lien-temoins { color: var(--ivoire); font-size: 14px; }
+  .pied-grille { display: grid; gap: 36px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .pied-logo { color: var(--ivoire); font-size: 32px; letter-spacing: .12em; text-transform: uppercase; margin: 0; }
+  .col { display: flex; flex-direction: column; gap: 8px; }
+  .champagne { color: var(--champagne); }
+  .petit { font-size: 13px; line-height: 1.6; opacity: .88; }
+  .pied-bas { margin-top: 40px; padding-top: 18px; border-top: 1px solid #3a3330; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 12px; align-items: center; }
+  .lien-temoins { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; font: inherit; font-size: 12px; }
+</style>

@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import CarteArticle from '../../components/CarteArticle.astro';
+import { visibles, CATEGORIES } from '../../lib/site';
+const arts = (await visibles('articles')).filter((a) => a.data.silo === 'vivre').sort((a, b) => (b.data.publication?.getTime() ?? 0) - (a.data.publication?.getTime() ?? 0));
+const cats = Object.entries(CATEGORIES).filter(([, c]) => c.silo === 'vivre');
+---
+<Base titre="Vivre Montréal : cafés, restos, boutiques et bonnes adresses" description="Les bonnes adresses de Montréal, quartier par quartier : cafés, restaurants, boutiques indépendantes, culture, week-ends et saisons.">
+  <div class="wrap">
+    <FilAriane items={[['Vivre Montréal', '/vivre/']]} />
+    <header class="prose"><p class="lbl">Montreal Living</p><h1>Vivre <em>Montréal</em></h1><p class="chapeau">Des adresses choisies et vérifiées, pour aimer la ville au quotidien.</p></header>
+    <nav class="cats" aria-label="Catégories">{cats.map(([k, c]) => <a href={`/vivre/${k}/`}>{c.label}</a>)}</nav>
+    <div class="grille liste">{arts.map((a) => <CarteArticle e={a} />)}</div>
+    {arts.length === 0 && <p>Les premiers articles arrivent bientôt.</p>}
+  </div>
+</Base>
+<style>
+  .chapeau { font-size: 20px; }
+  .cats { display: flex; flex-wrap: wrap; gap: 8px; margin: 32px 0 40px; }
+  .cats a { border: 1px solid var(--champagne); padding: 10px 16px; text-decoration: none; font-size: 14px; min-height: 44px; display: inline-flex; align-items: center; }
+  .cats a:hover { background: var(--sable); }
+  .liste { margin-bottom: 80px; }
+</style>

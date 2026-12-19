@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { R, SITE_NAME } from '../lib/site';
+---
+<Base titre="Mentions légales">
+  <div class="wrap prose" style="padding-block: 56px 96px">
+    <h1>Mentions <em>légales</em></h1>
+    <p>{SITE_NAME} est un média publié par {R.nomCourtier}, {R.titre.toLowerCase()}{R.permis ? `, titulaire du permis OACIQ ${R.permis}` : ''}, agissant pour {R.agence}, {R.mentionAgence.toLowerCase()}. {SITE_NAME} n’est pas une agence immobilière.</p>
+    <p>Les contenus sont fournis à titre informatif. Les données de marché sont citées avec leur source et leur date ; elles ne constituent pas une évaluation d’une propriété en particulier.</p>
+    <p>Les recommandations d’adresses sont éditoriales. Un commerce partenaire est toujours identifié par la mention « partenaire ».</p>
+    <p>Photographies : sauf mention contraire, © {R.nomCourtier}. Toute reproduction est interdite sans autorisation.</p>
+    <p>Organisme d’encadrement : <a href="https://www.oaciq.com/" rel="noopener">Organisme d’autoréglementation du courtage immobilier du Québec (OACIQ)</a>.</p>
+  </div>
+</Base>

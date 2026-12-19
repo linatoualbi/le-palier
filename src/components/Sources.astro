@@ -1,0 +1,20 @@
+---
+import { dateFr } from '../lib/site';
+const { items = [], verifie } = Astro.props as { items: { titre: string; url?: string | null; consulte?: Date | null }[]; verifie?: Date | null };
+---
+{(items.length > 0 || verifie) && (
+  <section class="sources prose" aria-labelledby="sources-titre">
+    <h2 id="sources-titre" class="lbl">Sources et vérification</h2>
+    {verifie && <p>Informations vérifiées le {dateFr(verifie)}.</p>}
+    <ul>
+      {items.map((s) => (
+        <li>{s.url ? <a href={s.url} rel="noopener">{s.titre}</a> : s.titre}{s.consulte && <>, consulté le {dateFr(s.consulte)}</>}</li>
+      ))}
+    </ul>
+  </section>
+)}
+<style>
+  .sources { margin-top: 48px; font-size: 14px; }
+  .sources h2 { font-family: var(--sans); font-size: 12px; margin: 0 0 8px; }
+  .sources li { font-size: 14px; }
+</style>

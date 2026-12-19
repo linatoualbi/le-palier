@@ -1,0 +1,23 @@
+---
+import { R } from '../lib/site';
+const { type = 'rendez-vous', titre } = Astro.props as { type?: string; titre?: string };
+const map: Record<string, [string, string, string]> = {
+  'guide-acheteur': ['Préparer votre achat', 'Le guide de l’acheteur : les étapes, les frais et les bonnes questions.', '/guides/guide-de-lacheteur/'],
+  'guide-vendeur': ['Préparer votre vente', 'Le guide du vendeur : prix, présentation, visibilité.', '/guides/guide-du-vendeur/'],
+  evaluation: ['Connaître la valeur de votre propriété', 'Une évaluation gratuite et sans engagement, basée sur les ventes comparables.', '/immobilier/evaluation/'],
+  'rendez-vous': ['Parlons de votre projet', 'Que vous souhaitiez acheter, vendre ou simplement connaître la valeur de votre propriété, contactez-moi.', R.rendezVous],
+};
+const [t, txt, href] = map[type] ?? map['rendez-vous'];
+---
+<aside class="appel fond-sable">
+  <div>
+    <h2>{titre ?? t}</h2>
+    <p>{txt}</p>
+  </div>
+  <a class="btn btn-plein" href={href}>{type === 'rendez-vous' ? 'Prendre rendez-vous' : 'Commencer'}</a>
+</aside>
+<style>
+  .appel { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; padding: clamp(28px, 4vw, 44px); margin: 56px 0; border-top: 2px solid var(--champagne); }
+  .appel h2 { margin: 0 0 6px; font-size: clamp(28px, 3vw, 40px); }
+  .appel p { margin: 0; max-width: 560px; }
+</style>
