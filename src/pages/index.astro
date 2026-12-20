@@ -95,6 +95,18 @@ const noms = ['Rosemont', 'Villeray', 'Le Plateau', 'Mile End', 'Verdun', 'Saint
     </section>
   )}
 
+  <section class="carte-bande wrap reveal" aria-labelledby="titre-carte">
+    <a href="/vivre/carnet/" class="carte-lien">
+      <img src="/media/carte-apercu.jpg" width="1600" height="900" alt="" loading="lazy" decoding="async" />
+      <span class="carte-texte">
+        <span class="lbl">Le carnet d’adresses</span>
+        <span id="titre-carte" class="carte-titre">La ville, <em>sur la carte</em></span>
+        <span class="carte-sous">Cafés, tables, boutiques et parcs, quartier par quartier.</span>
+        <span class="btn">Ouvrir la carte</span>
+      </span>
+    </a>
+  </section>
+
   <section class="quiz-bande">
     <div class="wrap quiz-in reveal">
       <p class="lbl clair">Le quiz des quartiers</p>
@@ -249,6 +261,15 @@ const noms = ['Rosemont', 'Villeray', 'Le Plateau', 'Mile End', 'Verdun', 'Saint
   @media (max-width: 860px) { .journal { grid-template-columns: 1fr; } }
 
   /* Quiz */
+  .carte-bande { padding-block: clamp(60px, 9vw, 120px); }
+  .carte-lien { position: relative; display: block; overflow: hidden; color: var(--encre); text-decoration: none; border: 1px solid var(--trait); }
+  .carte-lien img { width: 100%; height: clamp(360px, 46vw, 620px); object-fit: cover; transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+  .carte-lien:hover img { transform: scale(1.03); }
+  .carte-texte { position: absolute; left: clamp(20px, 4vw, 56px); bottom: clamp(20px, 4vw, 56px); background: var(--papier); padding: clamp(24px, 3vw, 40px); max-width: 460px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .carte-titre { font-family: var(--serif); font-size: clamp(32px, 3.6vw, 52px); line-height: 1.05; }
+  .carte-sous { color: var(--brume); font-size: 15px; }
+  .carte-lien:hover .btn { background: var(--encre); color: var(--papier); }
+  @media (max-width: 600px) { .carte-texte { position: static; max-width: none; } .carte-lien img { height: 260px; } }
   .quiz-bande { background: var(--encre); color: var(--papier); padding-block: clamp(80px, 12vw, 160px); text-align: center; }
   .quiz-in { max-width: 860px; }
   .quiz-bande h2 { color: var(--papier); font-size: clamp(40px, 6vw, 88px); margin: 14px 0; }

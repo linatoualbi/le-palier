@@ -65,7 +65,7 @@ const schema = [{
         <div class="corps-carnet" data-corps>
         <ol class="liste">
           {adresses.map((a) => (
-            <li class="adr" id={`a-${a.id}`} data-id={a.id} data-lat={a.data.lat ?? ''} data-lng={a.data.lng ?? ''} data-nom={a.data.nom} data-type={SINGULIER[a.data.categorie] ?? ''} data-q={a.data.quartier} data-t={a.data.categorie} data-texte={`${a.data.nom} ${a.data.adresse} ${a.data.description}`.toLowerCase()}>
+            <li class="adr" id={`a-${a.id}`} data-id={a.id} data-lat={a.data.lat ?? ''} data-lng={a.data.lng ?? ''} data-nom={a.data.nom} data-type={SINGULIER[a.data.categorie] ?? ''} data-desc={a.data.description} data-adr={a.data.adresse} data-site={a.data.site ?? ''} data-qnom={nomsQuartier[a.data.quartier as string]} data-q={a.data.quartier} data-t={a.data.categorie} data-texte={`${a.data.nom} ${a.data.adresse} ${a.data.description}`.toLowerCase()}>
               <span class="adr-meta lbl">{SINGULIER[a.data.categorie] ?? a.data.categorie} · {nomsQuartier[a.data.quartier as string]}{a.data.partenaire && ' · partenaire'}</span>
               <h2 class="adr-nom">{a.data.site ? <a href={a.data.site} rel="noopener">{a.data.nom}</a> : a.data.nom}</h2>
               <p class="adr-desc">{a.data.description}</p>
@@ -74,7 +74,16 @@ const schema = [{
           ))}
         </ol>
         <div class="carte-zone">
-          <div class="carte" data-carte role="region" aria-label="Carte des adresses"></div>
+          <div class="carte-cadre">
+            <div class="carte" data-carte role="region" aria-label="Carte des adresses"></div>
+            <div class="carte-outils">
+              <button type="button" class="outil" data-visite aria-pressed="false"><span aria-hidden="true">▶</span> <span data-visite-txt>Faire la visite</span></button>
+              <button type="button" class="outil" data-recentrer>Tout voir</button>
+            </div>
+            <ul class="legende" aria-label="Légende">
+              <li><i>C</i> Café</li><li><i>R</i> Restaurant</li><li><i>B</i> Boutique</li><li><i>P</i> Parc</li>
+            </ul>
+          </div>
           <p class="carte-note">Fond de carte © OpenStreetMap, OpenFreeMap. Les positions sont indicatives.</p>
         </div>
         </div>
@@ -137,43 +146,131 @@ const schema = [{
     }));
 
     // Carte interactive : chargée seulement quand elle devient visible
-    let carte: any = null; let charge = false;
+    let carte: any = null; let charge: Promise<void> | null = null;
     const marqueurs = new Map<string, { m: any; el: HTMLElement }>();
     const zone = racine.querySelector<HTMLElement>('[data-carte]')!;
-    async function charger() {
-      if (charge) return; charge = true;
-      const [mod] = await Promise.all([import('maplibre-gl'), import('maplibre-gl/dist/maplibre-gl.css')]);
+    function charger() { return (charge ??= chargerCarte()); }
+    async function chargerCarte() {
+      const [mod, travailleur] = await Promise.all([
+        import('maplibre-gl'),
+        import('maplibre-gl/dist/maplibre-gl-worker.mjs?url'),
+        import('maplibre-gl/dist/maplibre-gl.css'),
+      ]);
       const maplibregl: any = (mod as any).default ?? mod;
+      // Le fichier du « worker » est copié par Vite ; on indique son adresse à MapLibre.
+      maplibregl.setWorkerUrl?.(new URL(travailleur.default, location.href).href);
       const pts = items.filter((li) => li.dataset.lat && li.dataset.lng);
-      carte = new maplibregl.Map({ container: zone, style: 'https://tiles.openfreemap.org/styles/positron', center: [-73.6, 45.545], zoom: 13, attributionControl: { compact: true }, cooperativeGestures: true });
-      carte.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      carte = new maplibregl.Map({ container: zone, style: 'https://tiles.openfreemap.org/styles/positron', center: [-73.6, 45.545], zoom: 13, attributionControl: { compact: true }, cooperativeGestures: matchMedia('(pointer: coarse)').matches, maxPitch: 60 });
+      carte.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+      Popup = maplibregl.Popup;
       const bornes = new maplibregl.LngLatBounds();
       for (const li of pts) {
         const ll: [number, number] = [Number(li.dataset.lng), Number(li.dataset.lat)];
         bornes.extend(ll);
         const el = document.createElement('button');
-        el.type = 'button'; el.className = 'repere'; el.setAttribute('aria-label', `${li.dataset.nom}, ${li.dataset.type}`);
-        const pop = new maplibregl.Popup({ offset: 14, closeButton: false, className: 'bulle' }).setDOMContent(bulle(li));
-        const m = new maplibregl.Marker({ element: el }).setLngLat(ll).setPopup(pop).addTo(carte);
-        el.addEventListener('click', () => { surligner(li.dataset.id!); li.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+        el.type = 'button'; el.className = `repere t-${li.dataset.t}`;
+        el.setAttribute('aria-label', `${li.dataset.nom}, ${li.dataset.type}. Ouvrir la fiche`);
+        el.innerHTML = `<i aria-hidden="true">${INITIALE[li.dataset.t ?? ''] ?? '•'}</i><span class="repere-nom" aria-hidden="true"></span>`;
+        el.querySelector('.repere-nom')!.textContent = li.dataset.nom ?? '';
+        const m = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(ll).addTo(carte);
+        el.addEventListener('click', (e) => { e.stopPropagation(); arreterVisite(); ouvrir(li.dataset.id!, true); });
+        el.addEventListener('mouseenter', () => surligner(li.dataset.id!));
+        el.addEventListener('mouseleave', () => surligner(null));
         marqueurs.set(li.dataset.id!, { m, el });
       }
+      bornesTout = bornes;
       if (!bornes.isEmpty()) carte.fitBounds(bornes, { padding: 50, duration: 0 });
       // Noms de lieux en français
       carte.on('style.load', () => {
         for (const l of carte.getStyle().layers) {
-          if (l.type === 'symbol' && l.layout?.['text-field']) carte.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:fr'], ['get', 'name']]);
+          if (l.type === 'symbol' && l.layout?.['text-field']) {
+            carte.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:fr'], ['get', 'name']]);
+            carte.setPaintProperty(l.id, 'text-color', '#6b5a4c');
+            carte.setPaintProperty(l.id, 'text-halo-color', '#f6f0e7');
+          }
         }
+        // Palette chaleureuse : papier crème, parcs sauge doux, eau grise-bleue, bâtiments sable
+        const teinte: Record<string, [string, string]> = {
+          background: ['background-color', '#f4eee5'], landuse_residential: ['fill-color', '#efe7db'],
+          park: ['fill-color', '#e2e1cf'], landcover_wood: ['fill-color', '#dcdcc6'],
+          water: ['fill-color', '#cfd8d8'], waterway: ['line-color', '#cfd8d8'],
+          building: ['fill-color', '#e8dccb'], highway_minor: ['line-color', '#fbf8f3'],
+          highway_major_casing: ['line-color', '#e3d6c4'], highway_major_inner: ['line-color', '#fffdf9'],
+          highway_path: ['line-color', '#eee5d8'], railway: ['line-color', '#ddd1c0'],
+        };
+        for (const [id, [prop, val]] of Object.entries(teinte)) if (carte.getLayer(id)) carte.setPaintProperty(id, prop, val);
+        // Bâtiments en relief quand on se rapproche
+        const src = Object.entries(carte.getStyle().sources as Record<string, any>).find(([, v]) => v.type === 'vector')?.[0];
+        if (src && !carte.getLayer('batiments-3d')) carte.addLayer({
+          id: 'batiments-3d', type: 'fill-extrusion', source: src, 'source-layer': 'building', minzoom: 14.5,
+          paint: {
+            'fill-extrusion-color': '#e6d8c4',
+            'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8],
+            'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+            'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.5, 0.85],
+          },
+        });
       });
+      carte.on('click', () => fermer());
       LngLatBounds = maplibregl.LngLatBounds;
       synchroniser(!!(etat.q || etat.t));
+      await new Promise((r) => carte.loaded() ? r(null) : carte.once('load', r));
     }
-    function bulle(li: HTMLElement) {
-      const d = document.createElement('div');
-      const t = document.createElement('span'); t.className = 'lbl'; t.textContent = li.dataset.type ?? '';
-      const n = document.createElement('strong'); n.textContent = li.dataset.nom ?? '';
-      d.append(t, n); return d;
+    const INITIALE: Record<string, string> = { cafe: 'C', resto: 'R', commerce: 'B', parc: 'P', culture: 'A', service: 'S' };
+    let Popup: any = null; let pop: any = null; let bornesTout: any = null; let ouvertId: string | null = null;
+    function fiche(li: HTMLElement) {
+      const d = document.createElement('div'); d.className = 'fiche';
+      const el = (tag: string, cls: string, txt: string) => { const e = document.createElement(tag); e.className = cls; e.textContent = txt; return e; };
+      d.append(el('span', 'lbl', `${li.dataset.type} · ${li.dataset.qnom}`), el('strong', 'fiche-nom', li.dataset.nom ?? ''));
+      if (li.dataset.desc) d.append(el('p', 'fiche-desc', li.dataset.desc));
+      if (li.dataset.adr) d.append(el('p', 'fiche-adr', (li.dataset.adr ?? '').replace(/, Montréal$/, '')));
+      const liens = document.createElement('div'); liens.className = 'fiche-liens';
+      const lien = (href: string, txt: string, ext = true) => { const a = el('a', '', txt) as HTMLAnchorElement; a.href = href; if (ext) { a.target = '_blank'; a.rel = 'noopener'; } liens.append(a); };
+      if (li.dataset.adr) lien(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(li.dataset.adr)}`, 'Itinéraire ↗');
+      if (li.dataset.site) lien(li.dataset.site, 'Site ↗');
+      lien(`/quartiers/${li.dataset.q}/`, `Vivre à ${li.dataset.qnom} →`, false);
+      d.append(liens);
+      return d;
     }
+    function ouvrir(id: string, defiler: boolean) {
+      const li = items.find((x) => x.dataset.id === id); const mk = marqueurs.get(id);
+      if (!li || !mk || !carte) return;
+      ouvertId = id; surligner(id);
+      pop?.remove();
+      pop = new Popup({ offset: [0, -38], closeButton: true, closeOnClick: false, className: 'bulle', maxWidth: '300px' }).setLngLat(mk.m.getLngLat()).setDOMContent(fiche(li)).addTo(carte);
+      pop.on('close', () => { if (ouvertId === id) { ouvertId = null; surligner(null); } });
+      const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      carte.flyTo({ center: mk.m.getLngLat(), zoom: 16.2, pitch: 52, bearing: -34, offset: [0, 90], duration: reduit ? 0 : 2200, essential: true });
+      if (defiler && innerWidth > 900) li.scrollIntoView({ behavior: reduit ? 'auto' : 'smooth', block: 'center' });
+    }
+    function fermer() { pop?.remove(); pop = null; ouvertId = null; surligner(null); }
+    function toutVoir() {
+      fermer();
+      const b = new LngLatBounds(); marqueurs.forEach(({ m, el }) => { if (!el.hidden) b.extend(m.getLngLat()); });
+      if (!b.isEmpty()) carte.fitBounds(b, { padding: 60, maxZoom: 15, pitch: 0, bearing: 0, duration: 1400 });
+    }
+    // Visite guidée : la carte passe d'une adresse à l'autre
+    let visite: number | null = null; let pas = 0;
+    const btnVisite = racine.querySelector<HTMLButtonElement>('[data-visite]')!;
+    function arreterVisite() {
+      if (visite === null) return;
+      clearInterval(visite); visite = null;
+      btnVisite.setAttribute('aria-pressed', 'false'); btnVisite.querySelector('[data-visite-txt]')!.textContent = 'Faire la visite';
+      btnVisite.querySelector('[aria-hidden]')!.textContent = '▶';
+    }
+    btnVisite.addEventListener('click', async () => {
+      if (visite !== null) return arreterVisite();
+      await charger();
+      const ids = [...marqueurs.keys()].filter((k) => !marqueurs.get(k)!.el.hidden);
+      if (!ids.length) return;
+      btnVisite.setAttribute('aria-pressed', 'true'); btnVisite.querySelector('[data-visite-txt]')!.textContent = 'Arrêter la visite';
+      btnVisite.querySelector('[aria-hidden]')!.textContent = '❚❚';
+      pas = 0; ouvrir(ids[0], false);
+      visite = window.setInterval(() => { pas = (pas + 1) % ids.length; ouvrir(ids[pas], false); }, 4200);
+    });
+    racine.querySelector('[data-recentrer]')!.addEventListener('click', () => { arreterVisite(); toutVoir(); });
+    zone.addEventListener('wheel', arreterVisite, { passive: true });
+    zone.addEventListener('pointerdown', arreterVisite);
     function surligner(id: string | null) {
       items.forEach((li) => li.classList.toggle('actif', li.dataset.id === id));
       marqueurs.forEach(({ el }, k) => el.classList.toggle('actif', k === id));
@@ -187,12 +284,22 @@ const schema = [{
         el.hidden = !!li?.hidden;
         if (!el.hidden) b.extend(m.getLngLat());
       });
-      if (recadrer && !b.isEmpty()) carte.fitBounds(b, { padding: 60, maxZoom: 15, duration: 600 });
+      if (ouvertId && marqueurs.get(ouvertId)?.el.hidden) fermer();
+      if (recadrer && !b.isEmpty()) carte.fitBounds(b, { padding: 60, maxZoom: 15, pitch: 0, bearing: 0, duration: 900 });
     }
     items.forEach((li) => {
-      li.addEventListener('mouseenter', () => surligner(li.dataset.id!));
-      li.addEventListener('mouseleave', () => surligner(null));
-      li.addEventListener('focusin', () => surligner(li.dataset.id!));
+      li.addEventListener('mouseenter', () => { if (!ouvertId) surligner(li.dataset.id!); });
+      li.addEventListener('mouseleave', () => { if (!ouvertId) surligner(null); else surligner(ouvertId); });
+      li.addEventListener('focusin', () => { if (!ouvertId) surligner(li.dataset.id!); });
+      const voir = document.createElement('button');
+      voir.type = 'button'; voir.className = 'voir-carte'; voir.textContent = 'Voir sur la carte';
+      voir.addEventListener('click', async () => {
+        arreterVisite();
+        if (innerWidth <= 900) { racine.querySelector<HTMLButtonElement>('[data-vue="carte"]')?.click(); }
+        await charger(); carte?.resize(); ouvrir(li.dataset.id!, false);
+        if (innerWidth <= 900) zone.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      if (li.dataset.lat) li.append(voir);
     });
     racine.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('button[data-f]')) synchroniser(); });
     racine.querySelector('[data-recherche]')!.addEventListener('input', () => synchroniser());
@@ -223,16 +330,39 @@ const schema = [{
   .corps-carnet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px; align-items: start; }
   .liste { list-style: none; padding: 0; margin: 0; }
   .carte-zone { position: sticky; top: 180px; }
-  .carte { height: calc(100vh - 220px); min-height: 420px; background: var(--pierre); }
+  .carte { height: calc(100vh - 220px); min-height: 460px; }
   .carte-note { font-size: 11px; color: var(--brume); margin: 8px 0 0; }
   .adr { transition: padding .35s; }
   .adr.actif { padding-left: 14px; box-shadow: inset 2px 0 0 var(--encre); }
-  :global(.repere) { width: 14px; height: 14px; border-radius: 50%; background: var(--encre); border: 2px solid var(--papier); box-shadow: 0 0 0 1px var(--encre); padding: 0; cursor: pointer; transition: transform .25s; }
-  :global(.repere.actif), :global(.repere:hover), :global(.repere:focus-visible) { transform: scale(1.6); }
+  .carte-cadre { position: relative; }
+  .carte { border-radius: 2px; }
+  .carte-outils { position: absolute; left: 14px; top: 14px; display: flex; gap: 8px; z-index: 2; }
+  .outil { min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: #fffaf3; color: var(--encre); font: 500 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; box-shadow: 0 6px 18px -10px rgba(60,40,20,.5); transition: background .25s, color .25s; }
+  .outil:hover, .outil[aria-pressed='true'] { background: var(--encre); color: var(--papier); }
+  .legende { position: absolute; left: 14px; bottom: 14px; z-index: 2; display: flex; gap: 12px; list-style: none; margin: 0; padding: 8px 14px; background: rgba(255,250,243,.92); border-radius: 999px; font-size: 12px; color: #5b4b3e; }
+  .legende i { font: italic 400 15px/1 var(--serif); margin-right: 3px; }
+  :global(.voir-carte) { align-self: flex-start; margin-top: 4px; padding: 0; border: 0; background: none; width: auto; text-align: left; font: 500 11px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--brume); cursor: pointer; min-height: 28px; }
+  :global(.voir-carte:hover), .adr.actif :global(.voir-carte) { color: var(--encre); }
+  :global(.repere) { position: relative; width: 34px; height: 42px; padding: 0; border: 0; background: none; cursor: pointer; }
+  :global(.repere::before) { content: ''; position: absolute; left: 3px; top: 0; width: 28px; height: 28px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #fffaf3; box-shadow: 0 0 0 1.5px #2a211b, 0 8px 16px -8px rgba(60,40,20,.6); transition: background .25s, transform .3s; }
+  :global(.repere i) { position: absolute; left: 0; top: 4px; width: 34px; text-align: center; font: italic 400 17px/20px var(--serif); color: #2a211b; transition: color .25s; }
+  :global(.repere-nom) { position: absolute; left: 34px; top: 2px; white-space: nowrap; padding: 4px 10px; background: #2a211b; color: #fffaf3; font: 400 12px/1.2 var(--sans); border-radius: 999px; opacity: 0; transform: translateX(-4px); pointer-events: none; transition: opacity .25s, transform .25s; }
+  :global(.repere:hover::before), :global(.repere.actif::before), :global(.repere:focus-visible::before) { background: #2a211b; transform: rotate(-45deg) scale(1.12); }
+  :global(.repere:hover i), :global(.repere.actif i), :global(.repere:focus-visible i) { color: #fffaf3; }
+  :global(.repere:hover .repere-nom), :global(.repere.actif .repere-nom), :global(.repere:focus-visible .repere-nom) { opacity: 1; transform: none; }
+  :global(.repere.actif) { z-index: 3; }
   :global(.repere[hidden]) { display: none; }
-  :global(.bulle .maplibregl-popup-content) { border-radius: 0; padding: 10px 14px; font-family: var(--sans); box-shadow: 0 10px 30px -12px rgba(0,0,0,.35); }
-  :global(.bulle .maplibregl-popup-content strong) { display: block; font-family: var(--serif); font-weight: 400; font-size: 20px; }
-  :global(.bulle .lbl) { font-size: 10px; }
+  :global(.bulle .maplibregl-popup-content) { border-radius: 2px; padding: 20px 22px 18px; background: #fffaf3; font-family: var(--sans); box-shadow: 0 18px 40px -18px rgba(60,40,20,.55); }
+  :global(.bulle .maplibregl-popup-tip) { border-top-color: #fffaf3 !important; border-bottom-color: #fffaf3 !important; }
+  :global(.bulle .maplibregl-popup-close-button) { font-size: 20px; right: 6px; top: 4px; color: var(--brume); }
+  :global(.fiche .lbl) { font-size: 10px; }
+  :global(.fiche-nom) { display: block; font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.05; margin: 6px 0 8px; }
+  :global(.fiche-desc) { margin: 0 0 6px; font-size: 14px; color: #5b4b3e; }
+  :global(.fiche-adr) { margin: 0 0 12px; font-size: 13px; }
+  :global(.fiche-liens) { display: flex; flex-wrap: wrap; gap: 6px 14px; padding-top: 10px; border-top: 1px solid rgba(60,40,20,.15); }
+  :global(.fiche-liens a) { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--encre); text-decoration: none; }
+  :global(.fiche-liens a:hover) { text-decoration: underline; }
+  .carte { background: #f4eee5; }
   .adr { padding: 30px 0; border-bottom: 1px solid var(--trait); display: flex; flex-direction: column; gap: 8px; }
   .adr[hidden] { display: none; }
   .adr-meta { margin: 0; }
