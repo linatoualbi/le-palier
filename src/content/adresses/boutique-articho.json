@@ -1,0 +1,14 @@
+{
+  "nom": "Boutique Articho",
+  "categorie": "commerce",
+  "quartier": "villeray",
+  "adresse": "300, rue Villeray, Montréal",
+  "site": "https://articho.ca",
+  "description": "Créations de plus de 100 artisans du Québec : céramique, bougies, vêtements, thés, cartes, soins et articles pour enfants.",
+  "ouvert": true,
+  "partenaire": false,
+  "verifie": "2026-12-19",
+  "sourceVerification": "Tourisme Montréal, « Villeray sous les feux de la rampe » (mis à jour 10 oct. 2024), https://www.mtl.org/en/experience/villeray-worlds-coolest-neighbourhood — consulté le 19 déc. 2026. Fiche Articho, https://www.mtl.org/en/what-to-do/shopping/boutique-articho.",
+  "lat": 45.53957,
+  "lng": -73.62357
+}

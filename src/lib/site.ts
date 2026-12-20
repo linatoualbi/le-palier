@@ -8,7 +8,7 @@ export const R = reglages as Record<string, any>;
 
 /** En production : seulement « publié » et date de publication passée. En dev : tout, pour prévisualiser. */
 export function estVisible(data: { statut?: string; publication?: Date | null }) {
-  if (import.meta.env.DEV) return true;
+  if (import.meta.env.DEV || import.meta.env.APERCU) return true;
   if (data.statut !== 'publie') return false;
   if (data.publication && data.publication.getTime() > Date.now()) return false;
   return true;
@@ -47,7 +47,7 @@ export function urlArticle(e: CollectionEntry<'articles'>) {
 
 export function dateFr(d?: Date | null) {
   if (!d) return '';
-  return new Intl.DateTimeFormat('fr-CA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Toronto' }).format(d);
+  return new Intl.DateTimeFormat('fr-CA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
 }
 
 export function tempsLecture(texte: string) {

@@ -4,11 +4,11 @@ import FilAriane from '../components/FilAriane.astro';
 import { R } from '../lib/site';
 const schema = [{ '@type': 'ProfilePage', mainEntity: { '@id': new URL('/lina-toualbi/#agent', Astro.site).href } }];
 ---
-<Base titre={`${R.nomCourtier}, ${R.titre.toLowerCase()} à Montréal`} description={`${R.nomCourtier}, ${R.titre.toLowerCase()} chez ${R.agence}. Négociation créative, accompagnement sur mesure, dans le Grand Montréal.`} schema={schema}>
+<Base titre={`${R.nomCourtier}, ${R.titre.toLowerCase()} à Montréal`} description={`${R.nomCourtier}, ${R.titre.toLowerCase()} chez ${R.agence}. Négociation créative, accompagnement sur mesure, dans le Grand Montréal.`} schema={schema} image="/media/lina/lina-portrait.jpg">
   <div class="wrap">
     <FilAriane items={[['Lina Toualbi', '/lina-toualbi/']]} />
     <section class="intro">
-      <div class="photo-vide portrait">Photographie professionnelle (lumière naturelle)</div>
+      <div class="portrait"><img src="/media/lina/lina-debout.jpg" width="1000" height="1503" alt="Lina Toualbi, courtier immobilier, debout près d’une plante dans un salon aux murs blancs" fetchpriority="high" /></div>
       <div class="prose">
         <p class="lbl">Derrière Le Palier</p>
         <h1>{R.nomCourtier}</h1>
@@ -19,6 +19,11 @@ const schema = [{ '@type': 'ProfilePage', mainEntity: { '@id': new URL('/lina-to
     <div class="prose corps">
       <h2>Mon <em>parcours</em></h2>
       <p>[À compléter par Lina : son histoire, en quelques paragraphes écrits avec elle. Faits confirmés : 7 ans en immobilier ; un parcours précédent dans le service à la clientèle haut de gamme et la vente.]</p>
+    </div>
+  </div>
+  <figure class="bande"><img src="/media/lina/lina-canape.jpg" width="1800" height="1012" loading="lazy" decoding="async" alt="Lina Toualbi assise sur un canapé blanc, souriante" /></figure>
+  <div class="wrap">
+    <div class="prose corps">
       <h2>Ma <em>philosophie</em></h2>
       <p>Un projet immobilier se mène avec franchise. Je vous dis ce que je vois, même quand ce n’est pas ce qu’on espère entendre, parce que c’est ce qui protège vos intérêts.</p>
       <h2>Ma <em>méthode</em></h2>
@@ -35,8 +40,12 @@ const schema = [{ '@type': 'ProfilePage', mainEntity: { '@id': new URL('/lina-to
 </Base>
 <style>
   .intro { display: grid; gap: 48px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); align-items: center; margin-top: 24px; }
-  .portrait { aspect-ratio: 4 / 5; max-height: 600px; }
+  .portrait { aspect-ratio: 2 / 3; max-height: 720px; overflow: hidden; background: var(--pierre); }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; }
+  .bande { margin: 40px 0 0; }
+  .bande img { width: 100%; height: clamp(320px, 52vw, 760px); object-fit: cover; }
+  .corps:first-of-type { padding-bottom: 40px; }
   .titre { font-size: 15px; letter-spacing: .04em; }
-  .citation { font-size: 26px; font-style: italic; color: var(--chocolat); line-height: 1.35; }
+  .citation { font-size: 26px; font-style: italic; line-height: 1.35; }
   .corps { padding-bottom: 80px; }
 </style>

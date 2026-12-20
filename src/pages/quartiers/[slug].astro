@@ -52,7 +52,7 @@ if (d.faq.length) schema.push({ '@type': 'FAQPage', mainEntity: d.faq.map((f) =>
       </div>
       {d.couverture?.src ? (
         <figure><Image src={d.couverture.src} alt={d.couverture.alt} widths={[600, 1000, 1400]} sizes="(max-width: 900px) 100vw, 50vw" loading="eager" fetchpriority="high" />{d.couverture.credit && <figcaption>{d.couverture.credit}</figcaption>}</figure>
-      ) : <div class="photo-vide couv">Photo du quartier à venir</div>}
+      ) : <div class="plaque couv" aria-hidden="true"><span class="plaque-lettre">{d.nom.replace(/^(La |Le |Les )/, '').charAt(0)}</span><span class="plaque-nom">{d.nom}</span><span class="plaque-note">Photo à venir</span></div>}
     </header>
     <EnBref points={d.enBref} date={dateFr(d.verifie)} />
     <div class="prose corps"><Content /></div>
@@ -74,6 +74,7 @@ if (d.faq.length) schema.push({ '@type': 'FAQPage', mainEntity: d.faq.map((f) =>
             </ul>
           </div>
         ))}
+        <p><a class="lien-fleche" href={`/vivre/carnet/#quartier=${q.id}`}>Voir ces adresses sur la carte <span aria-hidden="true">→</span></a></p>
         <p class="petit">Adresses vérifiées périodiquement. Une information a changé ? <a href="/contact/">Écrivez-nous</a>.</p>
       </section>
     )}
@@ -92,7 +93,8 @@ if (d.faq.length) schema.push({ '@type': 'FAQPage', mainEntity: d.faq.map((f) =>
         <div class="grille">{voisins.map((v) => <CarteQuartier q={v} />)}</div>
       </section>
     )}
-    <Sources items={d.sources} verifie={d.verifie} />
+    {/* Sources gardées pour la vérification interne, non affichées (choix de Lina) ; seule la date de vérification est montrée. */}
+    <Sources items={[]} verifie={d.verifie} />
     <Auteur />
   </article>
 </Base>
@@ -107,4 +109,8 @@ if (d.faq.length) schema.push({ '@type': 'FAQPage', mainEntity: d.faq.map((f) =>
   .petit { font-size: 13px; }
   .aide { padding: clamp(24px, 4vw, 44px); margin: 56px 0; }
   .aide h2 { margin-top: 0; }
+  .plaque { position: relative; overflow: hidden; background: var(--encre); color: var(--papier); min-height: 360px; aspect-ratio: 4 / 3; }
+  .plaque-lettre { position: absolute; right: -2%; bottom: -18%; font: italic 400 clamp(280px, 30vw, 440px)/1 var(--serif); }
+  .plaque-nom { position: absolute; left: 24px; top: 22px; font-size: 11px; letter-spacing: .28em; text-transform: uppercase; }
+  .plaque-note { position: absolute; left: 24px; bottom: 20px; font-size: 11px; opacity: .55; }
 </style>

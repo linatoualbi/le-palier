@@ -74,6 +74,8 @@ const adresses = defineCollection({
     adresse: z.string().optional().default(''),
     site: z.string().nullable().optional(),
     description: z.string().optional().default(''),
+    lat: z.number().nullable().optional(),
+    lng: z.number().nullable().optional(),
     ouvert: z.boolean().default(true),
     partenaire: z.boolean().default(false),
     verifie: date,

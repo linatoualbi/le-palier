@@ -1,0 +1,14 @@
+{
+  "nom": "Parc Jarry",
+  "categorie": "parc",
+  "quartier": "villeray",
+  "adresse": "205, rue Gary-Carter, Montréal",
+  "site": "https://montreal.ca/lieux/parc-jarry",
+  "description": "Grand parc du quartier : piscine, terrains de tennis (Stade IGA), de soccer et de baseball, parc à chiens, planchodrome, aire de jeux, glissade et patinoires l’hiver.",
+  "ouvert": true,
+  "partenaire": false,
+  "verifie": "2026-12-19",
+  "sourceVerification": "Ville de Montréal, fiche « Parc Jarry », https://montreal.ca/lieux/parc-jarry — consultée le 19 déc. 2026 (rénovation des sentiers et des terrains de basketball en cours).",
+  "lat": 45.53359,
+  "lng": -73.63042
+}

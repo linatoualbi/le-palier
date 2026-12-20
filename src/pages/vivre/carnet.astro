@@ -1,0 +1,387 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import { visibles, dateFr } from '../../lib/site';
+
+// Une adresse n'apparaît que si la fiche de son quartier est visible (publiée, ou aperçu de travail).
+const quartiers = await visibles('quartiers');
+const nomsQuartier = Object.fromEntries(quartiers.map((q) => [q.id, q.data.nom]));
+const adresses = (await getCollection('adresses'))
+  .filter((a) => a.data.ouvert && a.data.quartier && nomsQuartier[a.data.quartier])
+  .sort((a, b) => a.data.nom.localeCompare(b.data.nom, 'fr'));
+
+const TYPES: Record<string, string> = { cafe: 'Cafés', resto: 'Restaurants', commerce: 'Boutiques', parc: 'Parcs', culture: 'Culture', service: 'Services' };
+const SINGULIER: Record<string, string> = { cafe: 'Café', resto: 'Restaurant', commerce: 'Boutique', parc: 'Parc', culture: 'Culture', service: 'Service' };
+const typesPresents = Object.keys(TYPES).filter((t) => adresses.some((a) => a.data.categorie === t));
+const quartiersPresents = [...new Set(adresses.map((a) => a.data.quartier as string))].sort((a, b) => nomsQuartier[a].localeCompare(nomsQuartier[b], 'fr'));
+const derniereVerif = adresses.reduce<Date | null>((m, a) => (a.data.verifie && (!m || a.data.verifie > m) ? a.data.verifie : m), null);
+const carte = (adr: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adr)}`;
+
+const schema = [{
+  '@type': 'ItemList',
+  name: 'Le carnet d’adresses du Palier',
+  numberOfItems: adresses.length,
+  itemListElement: adresses.map((a, i) => ({
+    '@type': 'ListItem', position: i + 1,
+    item: { '@type': a.data.categorie === 'parc' ? 'Park' : a.data.categorie === 'commerce' ? 'Store' : a.data.categorie === 'cafe' ? 'CafeOrCoffeeShop' : 'Restaurant', name: a.data.nom, address: a.data.adresse || undefined, url: a.data.site || undefined },
+  })),
+}];
+---
+<Base titre="Le carnet d’adresses : cafés, restos et boutiques de Montréal" description="Les adresses choisies par Le Palier, quartier par quartier : cafés, restaurants, boutiques indépendantes et parcs de Montréal. Filtrez par quartier et par envie." schema={schema}>
+  <div class="wrap">
+    <FilAriane items={[['Vivre Montréal', '/vivre/'], ['Le carnet d’adresses', '/vivre/carnet/']]} />
+    <header class="tete">
+      <p class="lbl">Vivre Montréal</p>
+      <h1>Le carnet <em>d’adresses</em></h1>
+      <p class="chapeau">Les cafés, les tables, les boutiques et les parcs qui donnent envie d’habiter un quartier. Choisis un à un, vérifiés régulièrement.</p>
+    </header>
+
+    {adresses.length === 0 ? (
+      <p class="vide">Le carnet se remplit bientôt, quartier par quartier.</p>
+    ) : (
+      <section class="carnet" data-carnet aria-label="Adresses">
+        <div class="filtres">
+          <div class="groupe" role="group" aria-label="Quartier">
+            <span class="lbl">Quartier</span>
+            <button type="button" data-f="q" data-v="" aria-pressed="true">Tous</button>
+            {quartiersPresents.map((q) => <button type="button" data-f="q" data-v={q} aria-pressed="false">{nomsQuartier[q]}</button>)}
+          </div>
+          <div class="groupe" role="group" aria-label="Type d’adresse">
+            <span class="lbl">Envie</span>
+            <button type="button" data-f="t" data-v="" aria-pressed="true">Tout</button>
+            {typesPresents.map((t) => <button type="button" data-f="t" data-v={t} aria-pressed="false">{TYPES[t]}</button>)}
+          </div>
+          <label class="recherche"><span class="visually-hidden">Chercher une adresse</span><input type="search" placeholder="Chercher un nom, une rue…" data-recherche /></label>
+        </div>
+        <div class="barre">
+          <p class="compte" aria-live="polite" data-compte>{adresses.length} adresses</p>
+          <div class="vues" role="group" aria-label="Affichage">
+            <button type="button" data-vue="liste" aria-pressed="true">Liste</button>
+            <button type="button" data-vue="carte" aria-pressed="false">Carte</button>
+          </div>
+        </div>
+
+        <div class="corps-carnet" data-corps>
+        <ol class="liste">
+          {adresses.map((a) => (
+            <li class="adr" id={`a-${a.id}`} data-id={a.id} data-lat={a.data.lat ?? ''} data-lng={a.data.lng ?? ''} data-nom={a.data.nom} data-type={SINGULIER[a.data.categorie] ?? ''} data-desc={a.data.description} data-adr={a.data.adresse} data-site={a.data.site ?? ''} data-qnom={nomsQuartier[a.data.quartier as string]} data-q={a.data.quartier} data-t={a.data.categorie} data-texte={`${a.data.nom} ${a.data.adresse} ${a.data.description}`.toLowerCase()}>
+              <span class="adr-meta lbl">{SINGULIER[a.data.categorie] ?? a.data.categorie} · {nomsQuartier[a.data.quartier as string]}{a.data.partenaire && ' · partenaire'}</span>
+              <h2 class="adr-nom">{a.data.site ? <a href={a.data.site} rel="noopener">{a.data.nom}</a> : a.data.nom}</h2>
+              <p class="adr-desc">{a.data.description}</p>
+              {a.data.adresse && <a class="adr-lieu" href={carte(a.data.adresse)} rel="noopener" target="_blank">{a.data.adresse.replace(/, Montréal$/, '')}<span class="visually-hidden"> (ouvre la carte dans un nouvel onglet)</span> <span aria-hidden="true">↗</span></a>}
+            </li>
+          ))}
+        </ol>
+        <div class="carte-zone">
+          <div class="carte-cadre">
+            <div class="carte" data-carte role="region" aria-label="Carte des adresses"></div>
+            <div class="carte-outils">
+              <button type="button" class="outil" data-visite aria-pressed="false"><span aria-hidden="true">▶</span> <span data-visite-txt>Faire la visite</span></button>
+              <button type="button" class="outil" data-recentrer>Tout voir</button>
+            </div>
+            <ul class="legende" aria-label="Légende">
+              <li><i>C</i> Café</li><li><i>R</i> Restaurant</li><li><i>B</i> Boutique</li><li><i>P</i> Parc</li>
+            </ul>
+          </div>
+          <p class="carte-note">Fond de carte © OpenStreetMap, OpenFreeMap. Les positions sont indicatives.</p>
+        </div>
+        </div>
+        <p class="vide" data-aucune hidden>Aucune adresse ne correspond. Essayez un autre quartier ou une autre envie.</p>
+      </section>
+    )}
+
+    <aside class="pied-carnet">
+      {derniereVerif && <p class="petit">Adresses vérifiées le {dateFr(derniereVerif)}. Une information a changé ? <a href="/contact/">Écrivez-nous</a>.</p>}
+      <p class="petit">Sélection éditoriale, sans commandite. Un commerce partenaire est toujours identifié.</p>
+      <a class="btn" href="/quartiers/quiz/">Quel quartier vous ressemble ?</a>
+    </aside>
+  </div>
+</Base>
+
+<script>
+  const racine = document.querySelector<HTMLElement>('[data-carnet]');
+  if (racine) {
+    const etat = { q: '', t: '', s: '' };
+    const items = [...racine.querySelectorAll<HTMLElement>('.adr')];
+    const compte = racine.querySelector<HTMLElement>('[data-compte]')!;
+    const aucune = racine.querySelector<HTMLElement>('[data-aucune]')!;
+    const lire = () => {
+      const p = new URLSearchParams(location.hash.slice(1));
+      etat.q = p.get('quartier') ?? ''; etat.t = p.get('envie') ?? '';
+    };
+    const ecrire = () => {
+      const p = new URLSearchParams();
+      if (etat.q) p.set('quartier', etat.q);
+      if (etat.t) p.set('envie', etat.t);
+      history.replaceState(null, '', p.toString() ? `#${p}` : location.pathname);
+    };
+    const appliquer = () => {
+      let n = 0;
+      for (const li of items) {
+        const ok = (!etat.q || li.dataset.q === etat.q) && (!etat.t || li.dataset.t === etat.t) && (!etat.s || (li.dataset.texte ?? '').includes(etat.s));
+        li.hidden = !ok; if (ok) n++;
+      }
+      compte.textContent = n === 1 ? '1 adresse' : `${n} adresses`;
+      aucune.hidden = n > 0;
+      racine.querySelectorAll<HTMLButtonElement>('button[data-f]').forEach((b) => b.setAttribute('aria-pressed', String((etat as any)[b.dataset.f!] === b.dataset.v)));
+    };
+    racine.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-f]');
+      if (!b) return;
+      (etat as any)[b.dataset.f!] = b.dataset.v ?? '';
+      ecrire(); appliquer();
+    });
+    racine.querySelector<HTMLInputElement>('[data-recherche]')!.addEventListener('input', (e) => {
+      etat.s = (e.target as HTMLInputElement).value.trim().toLowerCase(); appliquer();
+    });
+    lire(); appliquer();
+
+    // Liste / carte (mobile)
+    const corps = racine.querySelector<HTMLElement>('[data-corps]')!;
+    racine.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => b.addEventListener('click', () => {
+      corps.dataset.vue = b.dataset.vue;
+      racine.querySelectorAll('[data-vue]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      if (b.dataset.vue === 'carte') { charger(); carte?.resize(); }
+    }));
+
+    // Carte interactive : chargée seulement quand elle devient visible
+    let carte: any = null; let charge: Promise<void> | null = null;
+    const marqueurs = new Map<string, { m: any; el: HTMLElement }>();
+    const zone = racine.querySelector<HTMLElement>('[data-carte]')!;
+    function charger() { return (charge ??= chargerCarte()); }
+    async function chargerCarte() {
+      const [mod, travailleur] = await Promise.all([
+        import('maplibre-gl'),
+        import('maplibre-gl/dist/maplibre-gl-worker.mjs?url'),
+        import('maplibre-gl/dist/maplibre-gl.css'),
+      ]);
+      const maplibregl: any = (mod as any).default ?? mod;
+      // Le fichier du « worker » est copié par Vite ; on indique son adresse à MapLibre.
+      maplibregl.setWorkerUrl?.(new URL(travailleur.default, location.href).href);
+      const pts = items.filter((li) => li.dataset.lat && li.dataset.lng);
+      carte = new maplibregl.Map({ container: zone, style: 'https://tiles.openfreemap.org/styles/positron', center: [-73.6, 45.545], zoom: 13, attributionControl: { compact: true }, cooperativeGestures: matchMedia('(pointer: coarse)').matches, maxPitch: 60 });
+      carte.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+      Popup = maplibregl.Popup;
+      const bornes = new maplibregl.LngLatBounds();
+      for (const li of pts) {
+        const ll: [number, number] = [Number(li.dataset.lng), Number(li.dataset.lat)];
+        bornes.extend(ll);
+        const el = document.createElement('button');
+        el.type = 'button'; el.className = `repere t-${li.dataset.t}`;
+        el.setAttribute('aria-label', `${li.dataset.nom}, ${li.dataset.type}. Ouvrir la fiche`);
+        el.innerHTML = `<i aria-hidden="true">${INITIALE[li.dataset.t ?? ''] ?? '•'}</i><span class="repere-nom" aria-hidden="true"></span>`;
+        el.querySelector('.repere-nom')!.textContent = li.dataset.nom ?? '';
+        const m = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(ll).addTo(carte);
+        el.addEventListener('click', (e) => { e.stopPropagation(); arreterVisite(); ouvrir(li.dataset.id!, true); });
+        el.addEventListener('mouseenter', () => surligner(li.dataset.id!));
+        el.addEventListener('mouseleave', () => surligner(null));
+        marqueurs.set(li.dataset.id!, { m, el });
+      }
+      bornesTout = bornes;
+      if (!bornes.isEmpty()) carte.fitBounds(bornes, { padding: 50, duration: 0 });
+      // Noms de lieux en français
+      carte.on('style.load', () => {
+        for (const l of carte.getStyle().layers) {
+          if (l.type === 'symbol' && l.layout?.['text-field']) {
+            carte.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:fr'], ['get', 'name']]);
+            carte.setPaintProperty(l.id, 'text-color', '#6b5a4c');
+            carte.setPaintProperty(l.id, 'text-halo-color', '#f6f0e7');
+          }
+        }
+        // Palette chaleureuse : papier crème, parcs sauge doux, eau grise-bleue, bâtiments sable
+        const teinte: Record<string, [string, string]> = {
+          background: ['background-color', '#f4eee5'], landuse_residential: ['fill-color', '#efe7db'],
+          park: ['fill-color', '#e2e1cf'], landcover_wood: ['fill-color', '#dcdcc6'],
+          water: ['fill-color', '#cfd8d8'], waterway: ['line-color', '#cfd8d8'],
+          building: ['fill-color', '#e8dccb'], highway_minor: ['line-color', '#fbf8f3'],
+          highway_major_casing: ['line-color', '#e3d6c4'], highway_major_inner: ['line-color', '#fffdf9'],
+          highway_path: ['line-color', '#eee5d8'], railway: ['line-color', '#ddd1c0'],
+        };
+        for (const [id, [prop, val]] of Object.entries(teinte)) if (carte.getLayer(id)) carte.setPaintProperty(id, prop, val);
+        // Bâtiments en relief quand on se rapproche
+        const src = Object.entries(carte.getStyle().sources as Record<string, any>).find(([, v]) => v.type === 'vector')?.[0];
+        if (src && !carte.getLayer('batiments-3d')) carte.addLayer({
+          id: 'batiments-3d', type: 'fill-extrusion', source: src, 'source-layer': 'building', minzoom: 14.5,
+          paint: {
+            'fill-extrusion-color': '#e6d8c4',
+            'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8],
+            'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+            'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.5, 0.85],
+          },
+        });
+      });
+      carte.on('click', () => fermer());
+      LngLatBounds = maplibregl.LngLatBounds;
+      synchroniser(!!(etat.q || etat.t));
+      await new Promise((r) => carte.loaded() ? r(null) : carte.once('load', r));
+    }
+    const INITIALE: Record<string, string> = { cafe: 'C', resto: 'R', commerce: 'B', parc: 'P', culture: 'A', service: 'S' };
+    let Popup: any = null; let pop: any = null; let bornesTout: any = null; let ouvertId: string | null = null;
+    function fiche(li: HTMLElement) {
+      const d = document.createElement('div'); d.className = 'fiche';
+      const el = (tag: string, cls: string, txt: string) => { const e = document.createElement(tag); e.className = cls; e.textContent = txt; return e; };
+      d.append(el('span', 'lbl', `${li.dataset.type} · ${li.dataset.qnom}`), el('strong', 'fiche-nom', li.dataset.nom ?? ''));
+      if (li.dataset.desc) d.append(el('p', 'fiche-desc', li.dataset.desc));
+      if (li.dataset.adr) d.append(el('p', 'fiche-adr', (li.dataset.adr ?? '').replace(/, Montréal$/, '')));
+      const liens = document.createElement('div'); liens.className = 'fiche-liens';
+      const lien = (href: string, txt: string, ext = true) => { const a = el('a', '', txt) as HTMLAnchorElement; a.href = href; if (ext) { a.target = '_blank'; a.rel = 'noopener'; } liens.append(a); };
+      if (li.dataset.adr) lien(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(li.dataset.adr)}`, 'Itinéraire ↗');
+      if (li.dataset.site) lien(li.dataset.site, 'Site ↗');
+      lien(`/quartiers/${li.dataset.q}/`, `Vivre à ${li.dataset.qnom} →`, false);
+      d.append(liens);
+      return d;
+    }
+    function ouvrir(id: string, defiler: boolean) {
+      const li = items.find((x) => x.dataset.id === id); const mk = marqueurs.get(id);
+      if (!li || !mk || !carte) return;
+      ouvertId = id; surligner(id);
+      pop?.remove();
+      pop = new Popup({ offset: [0, -38], closeButton: true, closeOnClick: false, className: 'bulle', maxWidth: '300px' }).setLngLat(mk.m.getLngLat()).setDOMContent(fiche(li)).addTo(carte);
+      pop.on('close', () => { if (ouvertId === id) { ouvertId = null; surligner(null); } });
+      const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      carte.flyTo({ center: mk.m.getLngLat(), zoom: 16.2, pitch: 52, bearing: -34, offset: [0, 90], duration: reduit ? 0 : 2200, essential: true });
+      if (defiler && innerWidth > 900) li.scrollIntoView({ behavior: reduit ? 'auto' : 'smooth', block: 'center' });
+    }
+    function fermer() { pop?.remove(); pop = null; ouvertId = null; surligner(null); }
+    function toutVoir() {
+      fermer();
+      const b = new LngLatBounds(); marqueurs.forEach(({ m, el }) => { if (!el.hidden) b.extend(m.getLngLat()); });
+      if (!b.isEmpty()) carte.fitBounds(b, { padding: 60, maxZoom: 15, pitch: 0, bearing: 0, duration: 1400 });
+    }
+    // Visite guidée : la carte passe d'une adresse à l'autre
+    let visite: number | null = null; let pas = 0;
+    const btnVisite = racine.querySelector<HTMLButtonElement>('[data-visite]')!;
+    function arreterVisite() {
+      if (visite === null) return;
+      clearInterval(visite); visite = null;
+      btnVisite.setAttribute('aria-pressed', 'false'); btnVisite.querySelector('[data-visite-txt]')!.textContent = 'Faire la visite';
+      btnVisite.querySelector('[aria-hidden]')!.textContent = '▶';
+    }
+    btnVisite.addEventListener('click', async () => {
+      if (visite !== null) return arreterVisite();
+      await charger();
+      const ids = [...marqueurs.keys()].filter((k) => !marqueurs.get(k)!.el.hidden);
+      if (!ids.length) return;
+      btnVisite.setAttribute('aria-pressed', 'true'); btnVisite.querySelector('[data-visite-txt]')!.textContent = 'Arrêter la visite';
+      btnVisite.querySelector('[aria-hidden]')!.textContent = '❚❚';
+      pas = 0; ouvrir(ids[0], false);
+      visite = window.setInterval(() => { pas = (pas + 1) % ids.length; ouvrir(ids[pas], false); }, 4200);
+    });
+    racine.querySelector('[data-recentrer]')!.addEventListener('click', () => { arreterVisite(); toutVoir(); });
+    zone.addEventListener('wheel', arreterVisite, { passive: true });
+    zone.addEventListener('pointerdown', arreterVisite);
+    function surligner(id: string | null) {
+      items.forEach((li) => li.classList.toggle('actif', li.dataset.id === id));
+      marqueurs.forEach(({ el }, k) => el.classList.toggle('actif', k === id));
+    }
+    let LngLatBounds: any = null;
+    function synchroniser(recadrer = true) {
+      if (!carte) return;
+      const b = new LngLatBounds();
+      marqueurs.forEach(({ m, el }, k) => {
+        const li = items.find((x) => x.dataset.id === k);
+        el.hidden = !!li?.hidden;
+        if (!el.hidden) b.extend(m.getLngLat());
+      });
+      if (ouvertId && marqueurs.get(ouvertId)?.el.hidden) fermer();
+      if (recadrer && !b.isEmpty()) carte.fitBounds(b, { padding: 60, maxZoom: 15, pitch: 0, bearing: 0, duration: 900 });
+    }
+    items.forEach((li) => {
+      li.addEventListener('mouseenter', () => { if (!ouvertId) surligner(li.dataset.id!); });
+      li.addEventListener('mouseleave', () => { if (!ouvertId) surligner(null); else surligner(ouvertId); });
+      li.addEventListener('focusin', () => { if (!ouvertId) surligner(li.dataset.id!); });
+      const voir = document.createElement('button');
+      voir.type = 'button'; voir.className = 'voir-carte'; voir.textContent = 'Voir sur la carte';
+      voir.addEventListener('click', async () => {
+        arreterVisite();
+        if (innerWidth <= 900) { racine.querySelector<HTMLButtonElement>('[data-vue="carte"]')?.click(); }
+        await charger(); carte?.resize(); ouvrir(li.dataset.id!, false);
+        if (innerWidth <= 900) zone.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      if (li.dataset.lat) li.append(voir);
+    });
+    racine.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('button[data-f]')) synchroniser(); });
+    racine.querySelector('[data-recherche]')!.addEventListener('input', () => synchroniser());
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { io.disconnect(); charger(); } }, { rootMargin: '200px' });
+      io.observe(zone);
+    } else charger();
+  }
+</script>
+
+<style>
+  .tete { max-width: 820px; padding: 24px 0 8px; }
+  .tete h1 { font-size: clamp(44px, 5.6vw, 84px); }
+  .chapeau { font-size: 20px; color: var(--brume); max-width: 640px; }
+  .filtres { display: flex; flex-wrap: wrap; gap: 18px 36px; align-items: center; padding: 28px 0; border-top: 1px solid var(--trait); border-bottom: 1px solid var(--trait); margin-top: 36px; position: sticky; top: 72px; background: var(--papier); z-index: 5; }
+  .groupe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .groupe .lbl { margin: 0 6px 0 0; }
+  .groupe button { min-height: 40px; padding: 0 16px; border: 1px solid var(--trait); border-radius: 999px; background: transparent; color: var(--encre); font: 400 14px/1 var(--sans); cursor: pointer; transition: background .25s, color .25s, border-color .25s; }
+  .groupe button:hover { border-color: var(--encre); }
+  .groupe button[aria-pressed='true'] { background: var(--encre); border-color: var(--encre); color: var(--papier); }
+  .recherche { margin-left: auto; flex: 1 1 220px; max-width: 320px; }
+  .recherche input { border: 0; border-bottom: 1px solid var(--encre); padding: 8px 0; min-height: 40px; background: transparent; }
+  .barre { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 0; }
+  .compte { font-size: 13px; color: var(--brume); margin: 0; }
+  .vues { display: none; gap: 6px; }
+  .vues button { min-height: 36px; padding: 0 14px; border: 1px solid var(--encre); border-radius: 999px; background: transparent; font: 400 13px/1 var(--sans); color: var(--encre); }
+  .vues button[aria-pressed='true'] { background: var(--encre); color: var(--papier); }
+  .corps-carnet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px; align-items: start; }
+  .liste { list-style: none; padding: 0; margin: 0; }
+  .carte-zone { position: sticky; top: 180px; }
+  .carte { height: calc(100vh - 220px); min-height: 460px; }
+  .carte-note { font-size: 11px; color: var(--brume); margin: 8px 0 0; }
+  .adr { transition: padding .35s; }
+  .adr.actif { padding-left: 14px; box-shadow: inset 2px 0 0 var(--encre); }
+  .carte-cadre { position: relative; }
+  .carte { border-radius: 2px; }
+  .carte-outils { position: absolute; left: 14px; top: 14px; display: flex; gap: 8px; z-index: 2; }
+  .outil { min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: #fffaf3; color: var(--encre); font: 500 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; box-shadow: 0 6px 18px -10px rgba(60,40,20,.5); transition: background .25s, color .25s; }
+  .outil:hover, .outil[aria-pressed='true'] { background: var(--encre); color: var(--papier); }
+  .legende { position: absolute; left: 14px; bottom: 14px; z-index: 2; display: flex; gap: 12px; list-style: none; margin: 0; padding: 8px 14px; background: rgba(255,250,243,.92); border-radius: 999px; font-size: 12px; color: #5b4b3e; }
+  .legende i { font: italic 400 15px/1 var(--serif); margin-right: 3px; }
+  :global(.voir-carte) { align-self: flex-start; margin-top: 4px; padding: 0; border: 0; background: none; width: auto; text-align: left; font: 500 11px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--brume); cursor: pointer; min-height: 28px; }
+  :global(.voir-carte:hover), .adr.actif :global(.voir-carte) { color: var(--encre); }
+  :global(.repere) { position: relative; width: 34px; height: 42px; padding: 0; border: 0; background: none; cursor: pointer; }
+  :global(.repere::before) { content: ''; position: absolute; left: 3px; top: 0; width: 28px; height: 28px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #fffaf3; box-shadow: 0 0 0 1.5px #2a211b, 0 8px 16px -8px rgba(60,40,20,.6); transition: background .25s, transform .3s; }
+  :global(.repere i) { position: absolute; left: 0; top: 4px; width: 34px; text-align: center; font: italic 400 17px/20px var(--serif); color: #2a211b; transition: color .25s; }
+  :global(.repere-nom) { position: absolute; left: 34px; top: 2px; white-space: nowrap; padding: 4px 10px; background: #2a211b; color: #fffaf3; font: 400 12px/1.2 var(--sans); border-radius: 999px; opacity: 0; transform: translateX(-4px); pointer-events: none; transition: opacity .25s, transform .25s; }
+  :global(.repere:hover::before), :global(.repere.actif::before), :global(.repere:focus-visible::before) { background: #2a211b; transform: rotate(-45deg) scale(1.12); }
+  :global(.repere:hover i), :global(.repere.actif i), :global(.repere:focus-visible i) { color: #fffaf3; }
+  :global(.repere:hover .repere-nom), :global(.repere.actif .repere-nom), :global(.repere:focus-visible .repere-nom) { opacity: 1; transform: none; }
+  :global(.repere.actif) { z-index: 3; }
+  :global(.repere[hidden]) { display: none; }
+  :global(.bulle .maplibregl-popup-content) { border-radius: 2px; padding: 20px 22px 18px; background: #fffaf3; font-family: var(--sans); box-shadow: 0 18px 40px -18px rgba(60,40,20,.55); }
+  :global(.bulle .maplibregl-popup-tip) { border-top-color: #fffaf3 !important; border-bottom-color: #fffaf3 !important; }
+  :global(.bulle .maplibregl-popup-close-button) { font-size: 20px; right: 6px; top: 4px; color: var(--brume); }
+  :global(.fiche .lbl) { font-size: 10px; }
+  :global(.fiche-nom) { display: block; font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.05; margin: 6px 0 8px; }
+  :global(.fiche-desc) { margin: 0 0 6px; font-size: 14px; color: #5b4b3e; }
+  :global(.fiche-adr) { margin: 0 0 12px; font-size: 13px; }
+  :global(.fiche-liens) { display: flex; flex-wrap: wrap; gap: 6px 14px; padding-top: 10px; border-top: 1px solid rgba(60,40,20,.15); }
+  :global(.fiche-liens a) { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--encre); text-decoration: none; }
+  :global(.fiche-liens a:hover) { text-decoration: underline; }
+  .carte { background: #f4eee5; }
+  .adr { padding: 30px 0; border-bottom: 1px solid var(--trait); display: flex; flex-direction: column; gap: 8px; }
+  .adr[hidden] { display: none; }
+  .adr-meta { margin: 0; }
+  .adr-nom { font-size: clamp(26px, 2.4vw, 34px); margin: 0; }
+  .adr-nom a { text-decoration: none; color: inherit; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .4s; }
+  .adr-nom a:hover { background-size: 100% 1px; }
+  .adr-desc { margin: 0; font-size: 15px; color: var(--brume); }
+  .adr-lieu { font-size: 13px; letter-spacing: .02em; color: var(--encre); margin-top: auto; padding-top: 6px; }
+  .vide { font-size: 18px; padding: 40px 0; }
+  .pied-carnet { padding: 48px 0 96px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .pied-carnet .btn { margin-top: 18px; }
+  .petit { font-size: 13px; color: var(--brume); margin: 0; }
+  @media (max-width: 900px) {
+    .filtres { position: static; } .recherche { margin-left: 0; max-width: none; }
+    .vues { display: flex; }
+    .corps-carnet { grid-template-columns: 1fr; }
+    .corps-carnet .carte-zone { display: none; position: static; }
+    .corps-carnet[data-vue='carte'] .carte-zone { display: block; }
+    .corps-carnet[data-vue='carte'] .liste { display: none; }
+    .carte { height: 70vh; }
+  }
+</style>

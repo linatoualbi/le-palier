@@ -1,42 +1,71 @@
 ---
 import { SITE_NAME, SIGNATURE, R } from '../lib/site';
 const path = Astro.url.pathname;
+const accueil = path === '/';
 const nav = [
   ['/immobilier/', 'Immobilier'],
   ['/quartiers/', 'Quartiers'],
   ['/vivre/', 'Vivre Montréal'],
+  ['/vivre/carnet/', 'La carte'],
   ['/journal/', 'Le Journal'],
   ['/guides/', 'Guides'],
   ['/lina-toualbi/', 'Lina'],
 ];
 ---
-<div class="topbar">
-  <div class="wrap topbar-in">
-    <span>Par {R.nomCourtier} · {R.titre} · {R.agence}</span>
-    <span><a href={`tel:${R.telephone.replace(/\D/g, '')}`}>{R.telephone}</a> · <a href={R.rendezVous} rel="noopener">Prendre rendez-vous</a></span>
+<header class:list={['tete', { 'sur-video': accueil }]} data-tete>
+  <div class="tete-in">
+    <a href="/" class="logo" aria-label={`${SITE_NAME}, accueil`}>
+      <span class="logo-nom">{SITE_NAME}</span>
+      <span class="logo-sig">{SIGNATURE}</span>
+    </a>
+    <nav aria-label="Rubriques">
+      <ul id="menu-principal">
+        {nav.map(([href, label]) => (
+          <li><a href={href} aria-current={(href === '/vivre/' ? path.startsWith(href) && !path.startsWith('/vivre/carnet/') : path.startsWith(href)) ? 'page' : undefined}>{label}</a></li>
+        ))}
+        <li class="rdv"><a href={R.rendezVous} rel="noopener">Rendez-vous</a></li>
+      </ul>
+    </nav>
+    <button type="button" class="burger" aria-expanded="false" aria-controls="menu-principal" data-burger>
+      <span class="visually-hidden">Menu</span><i></i><i></i>
+    </button>
   </div>
-</div>
-<header class="wrap masthead">
-  <a href="/" class="logo serif" aria-label={`${SITE_NAME}, accueil`}>{SITE_NAME}</a>
-  <hr class="filet logo-filet" />
-  <p class="signature serif">{SIGNATURE}</p>
-  <nav aria-label="Rubriques">
-    <ul>
-      {nav.map(([href, label]) => (
-        <li><a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a></li>
-      ))}
-    </ul>
-  </nav>
 </header>
+<script is:inline>
+{
+  const t = document.querySelector('[data-tete]'), b = document.querySelector('[data-burger]');
+  const maj = () => t.classList.toggle('defile', scrollY > 40);
+  addEventListener('scroll', maj, { passive: true }); maj();
+  b.addEventListener('click', () => { const o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', o); t.classList.toggle('ouvert', o); document.body.style.overflow = o ? 'hidden' : ''; });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && t.classList.contains('ouvert')) b.click(); });
+}
+</script>
 <style>
-  .topbar { border-bottom: 1px solid var(--champagne); font-size: 12px; letter-spacing: .05em; }
-  .topbar-in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding-block: 9px; }
-  .topbar a { text-decoration: none; }
-  .masthead { text-align: center; padding-top: clamp(24px, 4vw, 40px); }
-  .logo { display: inline-block; font-size: clamp(40px, 7vw, 88px); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; line-height: 1; }
-  .logo-filet { width: 120px; margin: 16px auto; }
-  .signature { font-style: italic; font-weight: 500; font-size: 22px; margin: 0; }
-  nav ul { list-style: none; margin: 24px 0 0; padding: 4px 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 clamp(14px, 3vw, 32px); border-block: 1px solid var(--sable); }
-  nav a { display: inline-block; padding: 12px 4px; font-size: 14px; letter-spacing: .08em; color: var(--onyx); text-decoration: none; }
-  nav a:hover, nav a[aria-current='page'] { color: var(--chocolat); text-decoration: underline; text-underline-offset: 6px; }
+  .tete { position: sticky; top: 0; z-index: 50; background: var(--papier); border-bottom: 1px solid var(--trait); transition: background .4s, color .4s, border-color .4s; color: var(--encre); }
+  .sur-video { position: fixed; inset: 0 0 auto 0; background: transparent; border-color: rgba(255,255,255,.25); color: var(--papier); }
+  .sur-video.defile, .sur-video.ouvert { background: var(--papier); color: var(--encre); border-color: var(--trait); }
+  .tete-in { max-width: 1440px; margin: auto; padding: 18px var(--gut); display: flex; align-items: center; justify-content: space-between; gap: 24px; transition: padding .4s; }
+  .defile .tete-in { padding-block: 10px; }
+  .logo { color: inherit; text-decoration: none; display: flex; flex-direction: column; line-height: 1; }
+  .logo-nom { font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 2.4vw, 32px); letter-spacing: .32em; text-transform: uppercase; }
+  .logo-sig { font-family: var(--serif); font-style: italic; font-size: 15px; margin-top: 4px; opacity: .8; transition: opacity .3s, height .3s; }
+  .defile .logo-sig { opacity: 0; height: 0; margin: 0; overflow: hidden; }
+  nav ul { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: clamp(16px, 2.2vw, 34px); }
+  nav a { color: inherit; text-decoration: none; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; padding: 10px 0; position: relative; }
+  nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 4px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .4s; }
+  nav a:hover::after, nav a[aria-current='page']::after { transform: scaleX(1); transform-origin: left; }
+  .rdv a { border: 1px solid currentColor; border-radius: 999px; padding: 10px 18px; }
+  .rdv a::after { display: none; }
+  .burger { display: none; background: none; border: 0; color: inherit; width: 44px; height: 44px; cursor: pointer; position: relative; }
+  .burger i { position: absolute; left: 10px; right: 10px; height: 1px; background: currentColor; transition: transform .3s; }
+  .burger i:first-of-type { top: 18px; } .burger i:last-of-type { top: 26px; }
+  .ouvert .burger i:first-of-type { transform: translateY(4px) rotate(45deg); }
+  .ouvert .burger i:last-of-type { transform: translateY(-4px) rotate(-45deg); }
+  @media (max-width: 960px) {
+    .burger { display: block; }
+    nav ul { position: fixed; inset: 0; top: 0; z-index: -1; background: var(--papier); color: var(--encre); flex-direction: column; justify-content: center; gap: 8px; opacity: 0; pointer-events: none; transition: opacity .4s; }
+    .ouvert nav ul { opacity: 1; pointer-events: auto; }
+    nav a { font-family: var(--serif); font-size: 34px; letter-spacing: 0; text-transform: none; }
+    .rdv a { font-family: var(--sans); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; margin-top: 16px; display: inline-block; }
+  }
 </style>

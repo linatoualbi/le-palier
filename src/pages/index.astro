@@ -1,111 +1,302 @@
 ---
 import Base from '../layouts/Base.astro';
 import CarteArticle from '../components/CarteArticle.astro';
-import CarteQuartier from '../components/CarteQuartier.astro';
 import Formulaire from '../components/Formulaire.astro';
-import { visibles, R } from '../lib/site';
+import { visibles, R, urlArticle } from '../lib/site';
 const articles = (await visibles('articles')).sort((a, b) => (b.data.publication?.getTime() ?? 0) - (a.data.publication?.getTime() ?? 0));
 const [une, ...suite] = articles;
-const quartiers = (await visibles('quartiers')).slice(0, 6);
+const quartiers = await visibles('quartiers');
 const guides = (await visibles('guides')).slice(0, 3);
-const portes = [
-  ['Immobilier', 'Acheter, vendre, investir', 'Les étapes, les frais, la négociation : tout ce qu’il faut savoir avant de signer.', '/immobilier/', 'Préparer mon projet'],
-  ['Quartiers', 'Choisir où vivre', 'Les quartiers du Grand Montréal, leurs rues, leurs services, leur marché.', '/quartiers/', 'Explorer Montréal'],
-  ['Vivre Montréal', 'Les bonnes adresses', 'Cafés, tables, boutiques et week-ends : la ville comme on aime la vivre.', '/vivre/', 'Découvrir'],
+const rubriques = [
+  ['Immobilier', 'Acheter, vendre, investir', 'Les étapes, les frais, la négociation : tout ce qu’il faut savoir avant de signer.', '/immobilier/'],
+  ['Quartiers', 'Choisir où vivre', 'Les rues, les services, l’ambiance et les propriétés de chaque quartier.', '/quartiers/'],
+  ['Vivre Montréal', 'Les bonnes adresses', 'Cafés, tables, boutiques : le carnet d’adresses, en liste et sur la carte.', '/vivre/carnet/'],
+  ['Guides', 'Repartir avec un plan', 'Le guide de l’acheteur et le guide du vendeur, gratuits.', '/guides/'],
 ];
+const noms = ['Rosemont', 'Villeray', 'Le Plateau', 'Mile End', 'Verdun', 'Saint-Henri', 'Outremont', 'Hochelaga', 'Longueuil', 'Brossard', 'Terrebonne', 'La Petite-Patrie'];
 ---
 <Base>
-  <section class="wrap hero">
-    <div class="hero-texte apparition">
-      <p class="lbl">Immobilier &amp; art de vivre</p>
-      <h1>Habiter Montréal, <em>rue par rue.</em></h1>
-      <p class="chapeau">Les quartiers, leurs cafés, leurs maisons et leur marché, racontés par une courtière qui les parcourt chaque jour. Pour rêver d’une adresse, puis la trouver.</p>
-      <div class="boutons"><a class="btn btn-plein" href="/quartiers/">Explorer les quartiers</a><a class="btn" href="/immobilier/">Mon projet immobilier</a></div>
-    </div>
-    <div class="photo-vide hero-photo">Photo : escalier extérieur d’un plex (photo réelle à fournir)</div>
-  </section>
-
-  <section class="fond-sable section">
-    <div class="wrap grille">
-      {portes.map(([k, t, txt, href, cta]) => (
-        <a class="porte" href={href}><span class="lbl">{k}</span><h2>{t}</h2><p>{txt}</p><span class="cta">{cta} →</span></a>
-      ))}
-    </div>
-  </section>
-
-  {une && (
-    <section class="wrap section">
-      <div class="entete"><h2>Le <em>Journal</em></h2><a href="/journal/">Tous les articles →</a></div>
-      <div class="journal">
-        <CarteArticle e={une} grand />
-        <div class="grille">{suite.slice(0, 3).map((a) => <CarteArticle e={a} />)}</div>
+  <section class="hero" aria-label="Accueil">
+    <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="/media/hero-poster.jpg" data-video aria-hidden="true">
+      <source src="/media/hero.mp4" type="video/mp4" />
+    </video>
+    <div class="hero-voile"></div>
+    <div class="hero-texte">
+      <p class="lbl clair apparition">Immobilier &amp; art de vivre à Montréal</p>
+      <h1 class="apparition">Habiter Montréal,<br /><em>rue par rue.</em></h1>
+      <p class="hero-chapeau apparition">Les quartiers, leurs adresses, leurs maisons et leur marché. Un média signé {R.nomCourtier}.</p>
+      <div class="hero-actions apparition">
+        <a class="btn clair" href="/quartiers/">Explorer les quartiers</a>
+        <a class="lien-fleche clair" href="/quartiers/quiz/">Faire le quiz <span aria-hidden="true">→</span></a>
       </div>
-    </section>
-  )}
+    </div>
+    <button type="button" class="pause" data-pause aria-pressed="false"><span>Mettre la vidéo en pause</span></button>
+    <a href="#manifeste" class="defiler clair" aria-label="Défiler vers le contenu"><span></span></a>
+  </section>
+
+  <section id="manifeste" class="manifeste wrap">
+    <p class="lbl reveal">Le Palier</p>
+    <p class="grand-texte reveal">Un palier, c’est l’endroit où l’on s’arrête un instant avant d’entrer chez soi. <em>Ce média est fait pour ce moment-là</em> : regarder un quartier de près, avant de choisir d’y vivre.</p>
+  </section>
+
+  <section class="rubriques wrap" aria-label="Rubriques">
+    <ol class="index" data-index>
+      {rubriques.map(([k, t, txt, href]) => (
+        <li class="reveal">
+          <a href={href}>
+            <span class="index-k lbl">{k}</span>
+            <span class="index-t">{t}</span>
+            <span class="index-txt">{txt}</span>
+            <span class="index-fleche" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <div class="bandeau" aria-hidden="true">
+    <div class="bandeau-piste">
+      {[...noms, ...noms].map((n) => <span>{n}<i>·</i></span>)}
+    </div>
+  </div>
 
   {quartiers.length > 0 && (
-    <section class="fond-chocolat section">
-      <div class="wrap">
-        <div class="entete"><div><p class="lbl champagne">Explore Montréal</p><h2>Les quartiers <em>à découvrir</em></h2></div><a class="btn" href="/quartiers/">Tous les quartiers</a></div>
-        <div class="grille q6">{quartiers.map((q) => <CarteQuartier q={q} />)}</div>
+    <section class="quartiers" aria-labelledby="titre-quartiers">
+      <div class="wrap entete reveal">
+        <div><p class="lbl">Explorer</p><h2 id="titre-quartiers">Les quartiers, <em>un à un</em></h2></div>
+        <div class="carrousel-nav">
+          <button type="button" data-prec aria-label="Quartiers précédents">←</button>
+          <button type="button" data-suiv aria-label="Quartiers suivants">→</button>
+        </div>
+      </div>
+      <div class="carrousel" data-carrousel tabindex="0" aria-label="Quartiers, défilement horizontal">
+        {quartiers.map((q, i) => (
+          <a class="carte-q" href={`/quartiers/${q.id}/`}>
+            <div class={`carte-q-img ton-${i % 3}`}><span class="carte-q-num">{String(i + 1).padStart(2, '0')}</span><span class="carte-q-lettre" aria-hidden="true">{q.data.nom.replace(/^(La |Le |Les )/, '').charAt(0)}</span><span class="carte-q-voir" aria-hidden="true">Découvrir →</span></div>
+            <h3>{q.data.nom}</h3>
+            {q.data.accroche && <p>{q.data.accroche}</p>}
+          </a>
+        ))}
       </div>
     </section>
   )}
 
-  <section class="wrap section quiz">
-    <div><p class="lbl">Le quiz</p><h2>Quel quartier est <em>fait pour vous ?</em></h2><p>Neuf questions sur votre façon de vivre. Trois quartiers recommandés, avec un score indicatif.</p></div>
-    <a class="btn btn-plein" href="/quartiers/quiz/">Commencer le quiz</a>
+  {une && (
+    <section class="wrap journal-une" aria-labelledby="titre-journal">
+      <div class="entete reveal"><div><p class="lbl">Le Journal</p><h2 id="titre-journal">À lire <em>cette semaine</em></h2></div><a class="lien-fleche" href="/journal/">Tous les articles <span aria-hidden="true">→</span></a></div>
+      <div class="journal reveal">
+        <CarteArticle e={une} grand />
+        <ul class="journal-liste">
+          {suite.slice(0, 4).map((a) => (
+            <li><a href={urlArticle(a)}><span class="lbl">{a.data.categorie}</span><span class="jl-t">{a.data.titre}</span></a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="carte-bande wrap reveal" aria-labelledby="titre-carte">
+    <a href="/vivre/carnet/" class="carte-lien">
+      <img src="/media/carte-apercu.jpg" width="1600" height="900" alt="" loading="lazy" decoding="async" />
+      <span class="carte-texte">
+        <span class="lbl">Le carnet d’adresses</span>
+        <span id="titre-carte" class="carte-titre">La ville, <em>sur la carte</em></span>
+        <span class="carte-sous">Cafés, tables, boutiques et parcs, quartier par quartier.</span>
+        <span class="btn">Ouvrir la carte</span>
+      </span>
+    </a>
+  </section>
+
+  <section class="quiz-bande">
+    <div class="wrap quiz-in reveal">
+      <p class="lbl clair">Le quiz des quartiers</p>
+      <h2>Quel quartier vous <em>ressemble&nbsp;?</em></h2>
+      <p>Neuf questions sur votre façon de vivre. Trois quartiers recommandés.</p>
+      <a class="btn clair" href="/quartiers/quiz/">Commencer</a>
+    </div>
   </section>
 
   {guides.length > 0 && (
-    <section class="fond-sable section">
-      <div class="wrap">
-        <p class="lbl">Bibliothèque</p><h2>Guides <em>gratuits</em></h2>
-        <div class="grille">{guides.map((g) => <a class="porte" href={`/guides/${g.id}/`}><h3>{g.data.titre}</h3><p>{g.data.description}</p><span class="cta">Recevoir le guide →</span></a>)}</div>
+    <section class="wrap guides" aria-labelledby="titre-guides">
+      <div class="entete reveal"><div><p class="lbl">Bibliothèque</p><h2 id="titre-guides">Les guides <em>gratuits</em></h2></div></div>
+      <div class="guides-grille">
+        {guides.map((g, i) => (
+          <a class="guide reveal" href={`/guides/${g.id}/`} style={`transition-delay:${i * 120}ms`}>
+            <span class={`guide-couv couv-${i % 2}`}><span class="couv-haut">Le Palier · Guide</span><span class="serif">{g.data.titre}</span><span class="couv-bas">par Lina Toualbi</span></span>
+            <span class="guide-txt">{g.data.description}</span>
+            <span class="lien-fleche">Recevoir le guide <span aria-hidden="true">→</span></span>
+          </a>
+        ))}
       </div>
     </section>
   )}
 
-  <section class="wrap section lina">
-    <div class="photo-vide portrait">Portrait de Lina (photo professionnelle à fournir)</div>
-    <div>
+  <section class="lina wrap">
+    <div class="lina-photo reveal"><img src="/media/lina/lina-portrait.jpg" width="1080" height="1350" loading="lazy" decoding="async" alt="Lina Toualbi, courtier immobilier, dans un salon lumineux aux murs blancs" /></div>
+    <div class="lina-texte reveal">
       <p class="lbl">Derrière Le Palier</p>
-      <h2>Négociation créative. <em>Accompagnement sur mesure.</em></h2>
+      <p class="citation">« Installez-vous confortablement, <em>je m’occupe du reste.</em> »</p>
       <p>Je suis {R.nomCourtier}, {R.titre.toLowerCase()} chez {R.agence}. J’écris ces pages comme je vous ferais visiter : avec franchise, curiosité et le souci des détails qui changent une vie de quartier.</p>
-      <p class="citation serif">« Installez-vous confortablement, je m’occupe du reste. »</p>
-      <a href="/lina-toualbi/">Mon parcours et ma méthode →</a>
+      <p class="signature-une">Négociation créative. Accompagnement sur mesure.</p>
+      <a class="lien-fleche" href="/lina-toualbi/">Mon parcours et ma méthode <span aria-hidden="true">→</span></a>
     </div>
   </section>
 
-  <section class="wrap section infolettre">
-    <p class="lbl">L’infolettre</p>
-    <h2>Le dimanche, <em>avec Le Palier</em></h2>
-    <p>Une adresse, un quartier, une lecture du marché. Un courriel par semaine, rien de plus.</p>
-    <Formulaire type="infolettre" bouton="S’abonner" etiquettes="infolettre" champs={['prenom']} compact />
+  <section class="infolettre">
+    <div class="wrap infolettre-in reveal">
+      <p class="lbl">L’infolettre</p>
+      <h2>Le dimanche, <em>avec Le Palier</em></h2>
+      <p>Une adresse, un quartier, une lecture du marché. Un courriel par semaine, rien de plus.</p>
+      <Formulaire type="infolettre" bouton="S’abonner" etiquettes="infolettre" champs={['prenom']} compact />
+    </div>
   </section>
 </Base>
+
+<script is:inline>
+{
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Vidéo : pause accessible, et pas de lecture automatique si mouvement réduit
+  const v = document.querySelector('[data-video]'), p = document.querySelector('[data-pause]');
+  if (v && p) {
+    const etat = () => { const pause = v.paused; p.setAttribute('aria-pressed', pause); p.querySelector('span').textContent = pause ? 'Lire la vidéo' : 'Mettre la vidéo en pause'; p.classList.toggle('en-pause', pause); };
+    if (reduit) { v.removeAttribute('autoplay'); v.pause(); }
+    p.addEventListener('click', () => { v.paused ? v.play() : v.pause(); });
+    v.addEventListener('play', etat); v.addEventListener('pause', etat); etat();
+  }
+  // Carrousel : boutons, flèches, glisser à la souris
+  const c = document.querySelector('[data-carrousel]');
+  if (c) {
+    const pas = () => c.clientWidth * 0.8;
+    document.querySelector('[data-prec]')?.addEventListener('click', () => c.scrollBy({ left: -pas(), behavior: 'smooth' }));
+    document.querySelector('[data-suiv]')?.addEventListener('click', () => c.scrollBy({ left: pas(), behavior: 'smooth' }));
+    c.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') c.scrollBy({ left: pas(), behavior: 'smooth' }); if (e.key === 'ArrowLeft') c.scrollBy({ left: -pas(), behavior: 'smooth' }); });
+    let x0 = 0, s0 = 0, glisse = false, bouge = false;
+    c.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; glisse = true; bouge = false; x0 = e.clientX; s0 = c.scrollLeft; c.classList.add('glisse'); });
+    addEventListener('pointermove', (e) => { if (!glisse) return; const d = e.clientX - x0; if (Math.abs(d) > 4) bouge = true; c.scrollLeft = s0 - d; });
+    addEventListener('pointerup', () => { glisse = false; c.classList.remove('glisse'); });
+    c.addEventListener('click', (e) => { if (bouge) { e.preventDefault(); bouge = false; } }, true);
+  }
+}
+</script>
+
 <style>
-  .hero { display: grid; gap: 48px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: center; padding-block: 56px; }
-  .chapeau { font-size: 19px; max-width: 540px; }
-  .boutons { display: flex; flex-wrap: wrap; gap: 12px; }
-  .hero-photo { aspect-ratio: 4 / 5; max-height: 640px; }
-  .porte { background: var(--ivoire); padding: 34px; display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: inherit; }
-  .fond-sable .porte { background: var(--ivoire); }
-  .porte h2, .porte h3 { margin: 0; font-size: 32px; }
-  .porte p { margin: 0; }
-  .cta { font-size: 14px; letter-spacing: .08em; color: var(--chocolat); }
-  .entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; border-bottom: 1px solid var(--champagne); padding-bottom: 14px; margin-bottom: 32px; }
-  .entete h2 { margin: 0; }
-  .fond-chocolat .entete { border-color: #6a4a3e; }
-  .fond-chocolat .btn { color: var(--ivoire); }
-  .champagne { color: var(--champagne); }
-  .journal { display: grid; gap: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
-  .q6 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); }
-  .quiz { display: flex; flex-wrap: wrap; gap: 32px; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--champagne); }
-  .quiz h2 { margin-top: 6px; }
-  .lina { display: grid; gap: 56px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); align-items: center; }
-  .portrait { aspect-ratio: 4 / 5; max-height: 560px; }
-  .citation { font-size: 26px; font-style: italic; color: var(--chocolat); }
-  .infolettre { max-width: 820px; text-align: center; }
-  .infolettre :global(form) { text-align: left; }
+  /* Héros vidéo plein écran */
+  .hero { position: relative; height: 100svh; min-height: 560px; display: flex; align-items: flex-end; overflow: hidden; background: var(--encre); color: var(--papier); }
+  .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero-voile { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,11,11,.45) 0%, rgba(11,11,11,.12) 30%, rgba(11,11,11,.55) 62%, rgba(11,11,11,.78) 100%), linear-gradient(90deg, rgba(11,11,11,.35) 0%, rgba(11,11,11,0) 60%); }
+  .hero-texte { position: relative; max-width: 1440px; width: 100%; margin: 0 auto; padding: 0 var(--gut) clamp(64px, 11vh, 120px); }
+  .hero h1 { color: var(--papier); font-size: clamp(52px, 9vw, 148px); margin: 14px 0 18px; animation-delay: .15s; }
+  .hero-chapeau { font-size: clamp(17px, 1.5vw, 20px); max-width: 520px; margin: 0 0 30px; animation-delay: .3s; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; animation-delay: .45s; }
+  .clair { color: var(--papier) !important; border-color: var(--papier) !important; }
+  .btn.clair:hover { background: var(--papier); color: var(--encre) !important; }
+  .pause { position: absolute; right: var(--gut); bottom: clamp(64px, 11vh, 120px); width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.6); background: transparent; color: var(--papier); cursor: pointer; }
+  .pause span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .pause::before, .pause::after { content: ''; position: absolute; top: 15px; width: 2px; height: 14px; background: currentColor; }
+  .pause::before { left: 17px; } .pause::after { left: 24px; }
+  .pause.en-pause::before { left: 18px; width: 0; height: 0; background: none; border-left: 11px solid currentColor; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+  .pause.en-pause::after { display: none; }
+  .defiler { position: absolute; left: 50%; bottom: 22px; width: 1px; height: 46px; overflow: hidden; background: rgba(255,255,255,.3); }
+  .defiler span { position: absolute; inset: 0; background: var(--papier); animation: goutte 2.2s ease-in-out infinite; }
+  @keyframes goutte { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(100%); } }
+
+
+  /* Manifeste */
+  .manifeste { padding-block: clamp(80px, 14vw, 180px) clamp(40px, 6vw, 80px); max-width: 1160px; }
+  .grand-texte { font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 50px); line-height: 1.15; margin: 18px 0 0; }
+  .grand-texte em { color: var(--terracotta); }
+
+  /* Index des rubriques */
+  .rubriques { padding-bottom: clamp(60px, 9vw, 120px); }
+  .index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--trait); }
+  .index li { border-bottom: 1px solid var(--trait); }
+  .index a { display: grid; grid-template-columns: 160px minmax(0, 1.3fr) minmax(0, 1fr) 40px; align-items: center; gap: 24px; padding: 30px 0; text-decoration: none; color: var(--encre); transition: padding .4s, color .4s; }
+  .index a:hover { padding-left: 18px; }
+  .index-t { font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3vw, 44px); line-height: 1; }
+  .index a:hover .index-t { font-style: italic; }
+  .index-txt { color: var(--brume); font-size: 15px; }
+  .index-fleche { font-size: 22px; transition: transform .4s; } .index a:hover .index-fleche { transform: translateX(8px); }
+  @media (max-width: 760px) { .index a { grid-template-columns: 1fr 30px; gap: 6px 12px; } .index-k { grid-column: 1 / -1; } .index-txt { grid-column: 1; } .index-fleche { grid-row: 2; grid-column: 2; } }
+
+  /* Bandeau défilant */
+  .bandeau { overflow: hidden; border-block: 1px solid var(--trait); padding-block: 22px; background: var(--papier); }
+  .bandeau-piste { display: flex; width: max-content; animation: defile 48s linear infinite; }
+  .bandeau:hover .bandeau-piste { animation-play-state: paused; }
+  .bandeau span { font-family: var(--serif); font-style: italic; font-weight: 300; font-size: clamp(26px, 3vw, 40px); white-space: nowrap; padding-right: 28px; }
+  .bandeau i { font-style: normal; padding-left: 28px; color: var(--terracotta); }
+  @keyframes defile { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .bandeau-piste, .defiler span { animation: none; } }
+
+  /* Carrousel des quartiers */
+  .quartiers { padding-block: clamp(70px, 10vw, 130px); background: var(--pierre); }
+  .entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 36px; }
+  .entete h2 { margin: 8px 0 0; }
+  .carrousel-nav { display: flex; gap: 10px; }
+  .carrousel-nav button { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--encre); background: transparent; color: var(--encre); font-size: 18px; cursor: pointer; transition: background .3s, color .3s; }
+  .carrousel-nav button:hover { background: var(--encre); color: var(--papier); }
+  .carrousel { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gut); padding: 0 var(--gut) 10px; scrollbar-width: none; cursor: grab; }
+  .carrousel::-webkit-scrollbar { display: none; }
+  .carrousel.glisse { cursor: grabbing; scroll-snap-type: none; }
+  .carousel:focus-visible { outline-offset: -2px; }
+  .carte-q { flex: 0 0 clamp(240px, 24vw, 340px); scroll-snap-align: start; text-decoration: none; color: var(--encre); user-select: none; }
+  .carte-q-img { aspect-ratio: 3 / 4; background: var(--papier); color: var(--encre); position: relative; overflow: hidden; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  .carte-q-img.ton-1 { background: var(--encre); color: var(--papier); }
+  .carte-q-img.ton-2 { background: transparent; box-shadow: inset 0 0 0 1px var(--trait); }
+  .carte-q-lettre { position: absolute; right: -4%; bottom: -14%; font-family: var(--serif); font-style: italic; font-weight: 300; font-size: clamp(260px, 26vw, 380px); line-height: 1; opacity: .9; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+  .carte-q:hover .carte-q-lettre { transform: translate(-6%, -4%); }
+  .carte-q-voir { position: absolute; left: 16px; bottom: 16px; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .4s; }
+  .carte-q:hover .carte-q-voir, .carte-q:focus-visible .carte-q-voir { opacity: 1; transform: none; }
+  .carte-q:hover .carte-q-img { transform: scale(.97); }
+  .carte-q-num { position: absolute; left: 16px; top: 14px; font-family: var(--serif); font-style: italic; font-size: 22px; }
+  .carte-q h3 { margin: 16px 0 4px; font-size: 32px; font-weight: 300; }
+  .carte-q p { margin: 0; font-size: 14px; color: var(--brume); }
+
+  /* Journal */
+  .journal-une { padding-block: clamp(70px, 10vw, 130px); }
+  .journal { display: grid; gap: 48px; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+  .journal-liste { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--trait); }
+  .journal-liste a { display: flex; flex-direction: column; gap: 6px; padding: 22px 0; border-bottom: 1px solid var(--trait); text-decoration: none; color: var(--encre); }
+  .jl-t { font-family: var(--serif); font-size: 26px; line-height: 1.15; }
+  .journal-liste a:hover .jl-t { font-style: italic; }
+  @media (max-width: 860px) { .journal { grid-template-columns: 1fr; } }
+
+  /* Quiz */
+  .carte-bande { padding-block: clamp(60px, 9vw, 120px); }
+  .carte-lien { position: relative; display: block; overflow: hidden; color: var(--encre); text-decoration: none; border: 1px solid var(--trait); }
+  .carte-lien img { width: 100%; height: clamp(360px, 46vw, 620px); object-fit: cover; transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+  .carte-lien:hover img { transform: scale(1.03); }
+  .carte-texte { position: absolute; left: clamp(20px, 4vw, 56px); bottom: clamp(20px, 4vw, 56px); background: var(--papier); padding: clamp(24px, 3vw, 40px); max-width: 460px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .carte-titre { font-family: var(--serif); font-size: clamp(32px, 3.6vw, 52px); line-height: 1.05; }
+  .carte-sous { color: var(--brume); font-size: 15px; }
+  .carte-lien:hover .btn { background: var(--encre); color: var(--papier); }
+  @media (max-width: 600px) { .carte-texte { position: static; max-width: none; } .carte-lien img { height: 260px; } }
+  .quiz-bande { background: var(--encre); color: var(--papier); padding-block: clamp(80px, 12vw, 160px); text-align: center; }
+  .quiz-in { max-width: 860px; }
+  .quiz-bande h2 { color: var(--papier); font-size: clamp(40px, 6vw, 88px); margin: 14px 0; }
+  .quiz-bande p { margin: 0 auto 30px; max-width: 480px; }
+
+  /* Guides */
+  .guides { padding-block: clamp(70px, 10vw, 130px); }
+  .guides-grille { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .guide { display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: var(--encre); }
+  .guide-couv { aspect-ratio: 4 / 5; background: var(--pierre); display: flex; flex-direction: column; justify-content: space-between; padding: 34px; outline: 1px solid var(--trait); outline-offset: -14px; transition: transform .6s cubic-bezier(.2,.7,.2,1), box-shadow .6s; }
+  .guide:hover .guide-couv { transform: translateY(-8px) rotate(-.6deg); box-shadow: 0 24px 40px -24px rgba(11,11,11,.45); }
+  .guide-couv.couv-0 { background: var(--encre); color: var(--papier); outline-color: rgba(255,255,255,.25); }
+  .guide-couv .serif { color: inherit; font-size: clamp(40px, 4.4vw, 64px); font-style: italic; font-weight: 300; line-height: 1; }
+  .couv-haut, .couv-bas { font-size: 10px; letter-spacing: .3em; text-transform: uppercase; opacity: .75; }
+  .guide-txt { color: var(--brume); font-size: 15px; }
+
+  /* Lina */
+  .lina { display: grid; gap: clamp(40px, 6vw, 96px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: center; padding-block: clamp(70px, 10vw, 130px); border-top: 1px solid var(--trait); }
+  .lina-photo { aspect-ratio: 4 / 5; max-height: 680px; background: var(--pierre); overflow: hidden; }
+  .lina-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center top; transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+  .lina-photo:hover img { transform: scale(1.03); }
+  .citation { font-family: var(--serif); font-weight: 300; font-size: clamp(32px, 3.6vw, 52px); line-height: 1.1; margin: 14px 0 26px; }
+  .citation em { color: var(--terracotta); }
+  .signature-une { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--brume); margin: 24px 0; }
+
+  /* Infolettre */
+  .infolettre { background: var(--pierre); padding-block: clamp(70px, 10vw, 120px); }
+  .infolettre-in { max-width: 760px; text-align: center; }
+  .infolettre-in :global(form) { text-align: left; }
 </style>

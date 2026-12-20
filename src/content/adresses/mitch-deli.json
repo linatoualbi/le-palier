@@ -1,0 +1,14 @@
+{
+  "nom": "Mitch Deli",
+  "categorie": "resto",
+  "quartier": "rosemont",
+  "adresse": "2660, rue Beaubien Est, Montréal",
+  "site": null,
+  "description": "Restaurant de type deli.",
+  "ouvert": true,
+  "partenaire": false,
+  "verifie": "2026-12-19",
+  "sourceVerification": "Tastet, « Les meilleures adresses de Rosemont–La Petite-Patrie » (mise à jour 11 mai 2026), https://tastet.ca/listes/les-meilleures-adresses-de-rosemont-la-petite-patrie/ — consulté le 19 déc. 2026. À confirmer par Lina.",
+  "lat": 45.55116,
+  "lng": -73.58947
+}

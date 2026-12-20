@@ -36,6 +36,7 @@ if (d.faq.length) schema.push({ '@type': 'FAQPage', mainEntity: d.faq.map((f) =>
 const appel = d.silo === 'immobilier' ? 'rendez-vous' : d.silo === 'quartiers' ? 'guide-acheteur' : undefined;
 ---
 <Base titre={d.seo?.titre || d.titre} description={d.seo?.description || d.chapeau} type="article" schema={schema}>
+  <div class="lecture" aria-hidden="true"><span data-lecture></span></div>
   <article class="wrap">
     <FilAriane items={[...ariane, [d.titre, urlArticle(e)]]} />
     <header class="tete prose">
@@ -53,7 +54,8 @@ const appel = d.silo === 'immobilier' ? 'rendez-vous' : d.silo === 'quartiers' ?
     <EnBref points={d.enBref} date={dateFr(d.miseAJour ?? d.publication)} />
     <div class="prose corps"><Content /></div>
     <Faq items={d.faq} />
-    <Sources items={d.sources} />
+    {/* Sources : gardées dans le contenu pour la vérification interne, jamais affichées sur les articles « Vivre » (choix de Lina). */}
+    {d.silo !== 'vivre' && <Sources items={d.sources} />}
     <Auteur />
     <div class="partage">
       <span class="lbl">Partager</span>
@@ -78,7 +80,11 @@ const appel = d.silo === 'immobilier' ? 'rendez-vous' : d.silo === 'quartiers' ?
   .couv { margin: 32px 0 0; }
   .couv :global(img) { width: 100%; max-height: 720px; object-fit: cover; }
   figcaption { font-size: 12px; margin-top: 6px; opacity: .8; }
-  .corps :global(h2) { font-size: clamp(28px, 3vw, 40px); }
+  .corps :global(h2) { font-size: clamp(30px, 3.2vw, 44px); }
+  .tete :global(h1) { max-width: 16ch; }
+  .corps > :global(p:first-of-type::first-letter) { float: left; font: 400 5.2em/.82 var(--serif); margin: .06em .1em 0 0; }
+  .lecture { position: fixed; left: 0; right: 0; top: 0; height: 2px; z-index: 80; pointer-events: none; }
+  .lecture span { display: block; height: 100%; background: var(--encre); transform-origin: 0 50%; transform: scaleX(0); }
   .partage { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; font-size: 14px; }
   .copier { background: none; border: 0; text-decoration: underline; color: var(--chocolat); cursor: pointer; font: inherit; padding: 0; min-height: 44px; }
 </style>
@@ -86,4 +92,15 @@ const appel = d.silo === 'immobilier' ? 'rendez-vous' : d.silo === 'quartiers' ?
   document.querySelectorAll<HTMLButtonElement>('.copier').forEach((b) =>
     b.addEventListener('click', async () => { await navigator.clipboard.writeText(b.dataset.url!); b.textContent = 'Lien copié'; })
   );
+  // Barre de progression de lecture
+  const barre = document.querySelector<HTMLElement>('[data-lecture]');
+  const art = document.querySelector<HTMLElement>('article');
+  if (barre && art) {
+    const maj = () => {
+      const r = art.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+      barre.style.transform = `scaleX(${p})`;
+    };
+    addEventListener('scroll', maj, { passive: true }); maj();
+  }
 </script>
