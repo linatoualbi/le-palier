@@ -1,0 +1,12 @@
+{
+  "nom": "Marché Méli-Mélo",
+  "categorie": "commerce",
+  "quartier": "villeray",
+  "adresse": "640, rue Jarry Est, Montréal",
+  "site": null,
+  "description": "Épicerie caribéenne avec un comptoir de cuisine haïtienne.",
+  "ouvert": true,
+  "partenaire": false,
+  "verifie": "2026-12-19",
+  "sourceVerification": "Tastet, « Villeray : les meilleurs restaurants du quartier » (mise à jour 17 sept. 2026), https://tastet.ca/en/lists/villeray-the-best-restaurants-in-the-neighbourhood/ — consulté le 19 déc. 2026. À confirmer par Lina."
+}
