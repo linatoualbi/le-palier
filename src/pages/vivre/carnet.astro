@@ -166,7 +166,7 @@ const schema = [{
         }
       });
       LngLatBounds = maplibregl.LngLatBounds;
-      synchroniser(false);
+      synchroniser(!!(etat.q || etat.t));
     }
     function bulle(li: HTMLElement) {
       const d = document.createElement('div');
