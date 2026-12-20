@@ -8,7 +8,7 @@ export const R = reglages as Record<string, any>;
 
 /** En production : seulement « publié » et date de publication passée. En dev : tout, pour prévisualiser. */
 export function estVisible(data: { statut?: string; publication?: Date | null }) {
-  if (import.meta.env.DEV) return true;
+  if (import.meta.env.DEV || import.meta.env.APERCU) return true;
   if (data.statut !== 'publie') return false;
   if (data.publication && data.publication.getTime() > Date.now()) return false;
   return true;

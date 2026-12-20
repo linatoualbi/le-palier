@@ -221,6 +221,8 @@ export default config({
         adresse: fields.text({ label: 'Adresse civique' }),
         site: fields.url({ label: 'Site officiel' }),
         description: fields.text({ label: 'Pourquoi on aime (1 à 2 phrases)', multiline: true }),
+        lat: fields.number({ label: 'Latitude (carte)', validation: { isRequired: false } }),
+        lng: fields.number({ label: 'Longitude (carte)', validation: { isRequired: false } }),
         ouvert: fields.checkbox({ label: 'Ouvert (décocher si fermé)', defaultValue: true }),
         partenaire: fields.checkbox({ label: 'Partenaire commercial (affiche la mention « partenaire »)', defaultValue: false }),
         verifie: fields.date({ label: 'Vérifiée le' }),

@@ -5,14 +5,22 @@ const { q } = Astro.props as { q: CollectionEntry<'quartiers'> };
 const c = q.data.couverture;
 ---
 <a class="cq" href={`/quartiers/${q.id}/`} data-region={q.data.region}>
-  {c?.src ? <Image src={c.src} alt={c.alt} widths={[300, 600]} sizes="(max-width: 700px) 50vw, 20vw" /> : <div class="photo-vide v" aria-hidden="true"></div>}
+  {c?.src ? <Image src={c.src} alt={c.alt} widths={[300, 600]} sizes="(max-width: 700px) 50vw, 20vw" /> : <div class={`v ton-${(q.data.nom.length) % 3}`} aria-hidden="true"><span class="v-lettre">{q.data.nom.replace(/^(La |Le |Les )/, '').charAt(0)}</span><span class="v-voir">Découvrir →</span></div>}
   <h3>{q.data.nom}</h3>
   {q.data.accroche && <span>{q.data.accroche}</span>}
 </a>
 <style>
   .cq { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; }
-  .cq :global(img), .v { aspect-ratio: 3 / 4; object-fit: cover; width: 100%; }
+  .cq :global(img), .v { aspect-ratio: 3 / 4; object-fit: cover; width: 100%; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  .v { position: relative; overflow: hidden; background: var(--pierre); color: var(--encre); }
+  .v.ton-1 { background: var(--encre); color: var(--papier); }
+  .v.ton-2 { background: transparent; box-shadow: inset 0 0 0 1px var(--trait); }
+  .v-lettre { position: absolute; right: -4%; bottom: -16%; font: italic 400 clamp(200px, 18vw, 300px)/1 var(--serif); transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+  .v-voir { position: absolute; left: 14px; bottom: 14px; font-size: 10px; letter-spacing: .24em; text-transform: uppercase; opacity: 0; transition: opacity .4s; }
+  .cq:hover .v, .cq:hover :global(img) { transform: scale(.97); }
+  .cq:hover .v-lettre { transform: translate(-6%, -4%); }
+  .cq:hover .v-voir, .cq:focus-visible .v-voir { opacity: 1; }
   .cq h3 { margin: 4px 0 0; font-size: 28px; color: inherit; }
   .cq span { font-size: 14px; opacity: .85; }
-  .cq:hover h3 { text-decoration: underline; }
+  .cq:hover h3 { font-style: italic; }
 </style>

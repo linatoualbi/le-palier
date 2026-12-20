@@ -65,7 +65,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [website, org, agent
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical.href} />
   <link rel="alternate" hreflang="fr-CA" href={canonical.href} />
-  {noindex && <meta name="robots" content="noindex" />}
+  {(noindex || import.meta.env.APERCU) && <meta name="robots" content="noindex" />}
   <meta property="og:site_name" content={SITE_NAME} />
   <meta property="og:locale" content="fr_CA" />
   <meta property="og:type" content={type} />
@@ -81,6 +81,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [website, org, agent
 <body>
   <script is:inline>document.documentElement.classList.add('js')</script>
   <a class="visually-hidden" href="#contenu">Aller au contenu</a>
+  {import.meta.env.APERCU && <p class="bandeau-apercu">Aperçu de travail : les contenus à valider sont visibles ici, mais pas sur le site public.</p>}
   <Header />
   <main id="contenu"><slot /></main>
   <Footer />

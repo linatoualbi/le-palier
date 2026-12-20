@@ -10,7 +10,7 @@ const guides = (await visibles('guides')).slice(0, 3);
 const rubriques = [
   ['Immobilier', 'Acheter, vendre, investir', 'Les étapes, les frais, la négociation : tout ce qu’il faut savoir avant de signer.', '/immobilier/'],
   ['Quartiers', 'Choisir où vivre', 'Les rues, les services, l’ambiance et les propriétés de chaque quartier.', '/quartiers/'],
-  ['Vivre Montréal', 'Les bonnes adresses', 'Cafés, tables, boutiques : la ville comme on aime la vivre.', '/vivre/'],
+  ['Vivre Montréal', 'Les bonnes adresses', 'Cafés, tables, boutiques : le carnet d’adresses, en liste et sur la carte.', '/vivre/carnet/'],
   ['Guides', 'Repartir avec un plan', 'Le guide de l’acheteur et le guide du vendeur, gratuits.', '/guides/'],
 ];
 const noms = ['Rosemont', 'Villeray', 'Le Plateau', 'Mile End', 'Verdun', 'Saint-Henri', 'Outremont', 'Hochelaga', 'Longueuil', 'Brossard', 'Terrebonne', 'La Petite-Patrie'];
@@ -188,8 +188,6 @@ const noms = ['Rosemont', 'Villeray', 'Le Plateau', 'Mile End', 'Verdun', 'Saint
   .defiler span { position: absolute; inset: 0; background: var(--papier); animation: goutte 2.2s ease-in-out infinite; }
   @keyframes goutte { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(100%); } }
 
-  .lien-fleche { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; color: var(--encre); display: inline-flex; gap: 10px; align-items: center; }
-  .lien-fleche span { transition: transform .3s; } .lien-fleche:hover span { transform: translateX(6px); }
 
   /* Manifeste */
   .manifeste { padding-block: clamp(80px, 14vw, 180px) clamp(40px, 6vw, 80px); max-width: 1160px; }

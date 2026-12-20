@@ -59,3 +59,8 @@ th { font-weight: 500; }
   .js .reveal.vu { opacity: 1; transform: none; }
 }
 ::selection { background: var(--encre); color: var(--papier); }
+
+.bandeau-apercu { margin: 0; position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; opacity: .92; background: var(--encre); color: var(--papier); text-align: center; font-size: 12px; letter-spacing: .08em; padding: 8px var(--gut); }
+.lien-fleche { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; color: var(--encre); display: inline-flex; gap: 10px; align-items: center; }
+.lien-fleche span { transition: transform .3s; } .lien-fleche:hover span { transform: translateX(6px); }
+@media (max-width: 500px) { .btn { letter-spacing: .12em; padding: 0 22px; text-align: center; } }

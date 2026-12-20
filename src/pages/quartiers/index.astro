@@ -13,7 +13,7 @@ const filtres = [
   <div class="wrap">
     <FilAriane items={[['Quartiers', '/quartiers/']]} />
     <header class="prose">
-      <p class="lbl">Explore Montréal</p>
+      <p class="lbl">Le Palier</p>
       <h1>Les quartiers <em>du Grand Montréal</em></h1>
       <p class="chapeau">Chaque quartier a sa fiche : ambiance, propriétés, adresses, transports, avantages et points à considérer. Filtrez selon ce qui compte pour vous, ou laissez le quiz choisir.</p>
       <a class="btn btn-plein" href="/quartiers/quiz/">Quel quartier est fait pour vous ?</a>
@@ -59,11 +59,14 @@ const filtres = [
 </Base>
 <style>
   .chapeau { font-size: 20px; }
-  .filtres { display: flex; flex-wrap: wrap; gap: 20px 40px; margin: 40px 0 12px; padding: 20px 0; border-block: 1px solid var(--sable); }
-  fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+  .filtres { display: flex; flex-wrap: wrap; gap: 20px 40px; margin: 40px 0 12px; padding: 24px 0; border-block: 1px solid var(--trait); }
+  fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   legend { margin-bottom: 8px; width: 100%; }
-  fieldset label { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; font-size: 15px; }
-  fieldset input { width: 18px; min-height: 18px; }
+  fieldset label { position: relative; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--trait); border-radius: 999px; font-size: 14px; cursor: pointer; transition: background .25s, color .25s, border-color .25s; }
+  fieldset label:hover { border-color: var(--encre); }
+  fieldset input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; margin: 0; }
+  fieldset label:has(input:checked) { background: var(--encre); border-color: var(--encre); color: var(--papier); }
+  fieldset label:has(input:focus-visible) { outline: 2px solid var(--encre); outline-offset: 3px; }
   .compte { font-size: 14px; }
   .liste { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); margin-bottom: 64px; }
 </style>

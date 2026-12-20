@@ -8,5 +8,7 @@
   "ouvert": true,
   "partenaire": false,
   "verifie": "2026-12-19",
-  "sourceVerification": "Ville de Montréal, fiche « Parc Maisonneuve », https://montreal.ca/en/places/parc-maisonneuve — consultée le 19 déc. 2026."
+  "sourceVerification": "Ville de Montréal, fiche « Parc Maisonneuve », https://montreal.ca/en/places/parc-maisonneuve — consultée le 19 déc. 2026.",
+  "lat": 45.56145,
+  "lng": -73.55523
 }
