@@ -132,6 +132,25 @@ export default config({
           ],
           defaultValue: 'cafes',
         }),
+        formatEditorial: fields.select({
+          label: 'Format éditorial',
+          options: [
+            { label: 'Récit', value: 'recit' },
+            { label: 'Sélection', value: 'selection' },
+            { label: 'Dossier', value: 'dossier' },
+            { label: 'Chronique signée', value: 'chronique' },
+          ],
+          defaultValue: 'selection',
+        }),
+        angleEditorial: fields.text({
+          label: 'Angle éditorial (une phrase)',
+          multiline: true,
+          description: 'Ce que cet article apporte au lecteur, au-delà du sujet et du mot-clé SEO.',
+        }),
+        auteur: fields.text({
+          label: 'Autrice',
+          defaultValue: 'Lina Toualbi',
+        }),
         chapeau: fields.text({ label: 'Chapeau (1 à 2 phrases)', multiline: true }),
         enBref,
         couverture: image('Photo de couverture', 'articles'),

@@ -15,3 +15,14 @@ Site média immobilier et art de vivre sur le Grand Montréal, par Lina Toualbi.
 - `npm install`, puis `npm run dev` (http://localhost:4321), `npm run build`, `npm run check:content`.
 - Variables d'environnement : voir `.env.example`. La clé Follow Up Boss ne va que dans Netlify.
 - Règles éditoriales et de conformité : `CLAUDE.md`.
+
+
+## Ligne éditoriale
+
+- Lire `CHARTE-EDITORIALE.md` avant de rédiger ou réviser un contenu.
+- Choisir un format et une structure dans `MODELES-EDITORIAUX.md`.
+- Dans Keystatic, renseigner le format éditorial, l’angle éditorial et l’autrice.
+- Les contenus restent en brouillon puis passent à « À valider ». Lina valide avant publication.
+- Ne jamais inventer d’expérience personnelle, de fait local ou de citation attribuée à Lina.
+
+- `GUIDE-SEO-GEO-IA.md` : brief, checklist SEO/GEO, politique robots IA, données structurées et suivi mensuel.
