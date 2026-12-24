@@ -11,4 +11,8 @@ Principes appliqués :
 - ne jamais utiliser le tiret cadratin ;
 - préserver les métadonnées existantes des articles.
 
-Les textes restent à valider avant publication. Les informations factuelles, adresses, menus, horaires et services doivent être revérifiés à la date de mise en ligne.
+Les quatre textes ont été validés par Lina le 24 décembre 2026 (statut `publie` ; mise en ligne à la fusion sur `main`). Les informations factuelles, adresses, menus, horaires et services doivent être revérifiés à la date de mise en ligne.
+
+## Carte et carnet d'adresses
+
+Lina a choisi le 24 décembre 2026 de garder la carte interactive et le carnet d'adresses (`/vivre/carnet/`). Les articles restent sans liens externes dans le corps ; les fiches d'adresses (collection `adresses`) alimentent la carte et les listes liées aux articles.
