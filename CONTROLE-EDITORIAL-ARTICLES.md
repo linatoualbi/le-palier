@@ -1,13 +1,14 @@
-# Contrôle éditorial — quatre articles
+# Contrôle éditorial des quatre articles
 
-Les quatre textes ont été réécrits pour réduire les formulations métaéditoriales, les justifications de sélection, les répétitions de gabarit et les appels vers des sites externes.
+Les quatre articles ont été retravaillés pour adopter une écriture de magazine plus vivante et moins mécanique.
 
 Principes appliqués :
-- raconter les lieux et les usages plutôt que commenter la méthode de sélection ;
-- varier les entrées et les transitions ;
-- supprimer les liens externes du corps des articles ;
-- conserver les liens internes pertinents vers les guides de quartier ;
+- faire découvrir les lieux plutôt que commenter la méthode de sélection ;
+- varier les ouvertures, les transitions et les conclusions ;
+- éviter les formules répétitives et les appréciations génériques ;
 - ne pas inventer d'expérience personnelle attribuée à Lina ;
-- conserver les informations structurées et les sources existantes dans les métadonnées.
+- conserver uniquement les liens internes pertinents vers les guides de quartier ;
+- ne jamais utiliser le tiret cadratin ;
+- préserver les métadonnées existantes des articles.
 
-À faire avant publication : vérifier une dernière fois les adresses, horaires, services, menus et informations factuelles auprès des sources officielles. Le statut éditorial des articles reste « a-valider ».
+Les textes restent à valider avant publication. Les informations factuelles, adresses, menus, horaires et services doivent être revérifiés à la date de mise en ligne.
