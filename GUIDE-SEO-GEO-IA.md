@@ -17,6 +17,11 @@ Ce document transforme la charte éditoriale en procédure applicable à chaque 
 - Expressions et entités associées :
 - Pages concurrentes ou résultats déjà visibles :
 - Ce qui manque dans les résultats existants :
+- Promesse concrète au lecteur :
+- Curiosité ou contraste vérifiable pour l’ouverture :
+- Profil du lecteur auquel l’article rend service :
+- Décision ou découverte que l’article facilite :
+- Critères de sélection et limites (si applicable) :
 - Valeur originale que Le Palier peut apporter :
 - Sources primaires :
 - Sources secondaires :

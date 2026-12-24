@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { render, type CollectionEntry } from 'astro:content';
+import { getEntry, render, type CollectionEntry } from 'astro:content';
 import Base from './Base.astro';
 import FilAriane from '../components/FilAriane.astro';
 import EnBref from '../components/EnBref.astro';
@@ -14,6 +14,12 @@ import { CATEGORIES, SILOS, dateFr, tempsLecture, visibles, urlArticle } from '.
 const { e, ariane } = Astro.props as { e: CollectionEntry<'articles'>; ariane: [string, string][] };
 const { Content } = await render(e);
 const d = e.data;
+const photoLiee = d.photoBibliotheque ? await getEntry('phototheque', d.photoBibliotheque) : undefined;
+const photoApprouvee = photoLiee?.data.statutDroits === 'autorisee' && photoLiee.data.usageCommercialAutorise && photoLiee.data.droitsTiersVerifies && Boolean(photoLiee.data.fichier);
+const photoCouverture = photoApprouvee ? photoLiee.data.fichier : d.couverture?.src;
+const altCouverture = photoApprouvee ? photoLiee.data.alt : d.couverture?.alt;
+const creditCouverture = photoApprouvee ? photoLiee.data.attribution : d.couverture?.credit;
+const licenceCouverture = photoApprouvee ? { nom: photoLiee.data.licence, url: photoLiee.data.urlLicence } : undefined;
 const lecture = tempsLecture(e.body ?? '');
 const url = new URL(urlArticle(e), Astro.site).href;
 const autres = (await visibles('articles')).filter((a) => a.id !== e.id && (a.data.categorie === d.categorie || a.data.quartiers.some((q) => d.quartiers.includes(q)))).slice(0, 3);
@@ -45,13 +51,20 @@ const appel = d.silo === 'immobilier' ? 'rendez-vous' : d.silo === 'quartiers' ?
       {d.chapeau && <p class="chapeau">{d.chapeau}</p>}
       <p class="meta">Par <a href="/lina-toualbi/">Lina Toualbi</a>{d.publication && <> · publié le {dateFr(d.publication)}</>}{d.miseAJour && <> · mis à jour le {dateFr(d.miseAJour)}</>} · {lecture} min de lecture</p>
     </header>
-    {d.couverture?.src && (
+    {photoCouverture && (
       <figure class="couv">
-        <Image src={d.couverture.src} alt={d.couverture.alt} widths={[800, 1280, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
-        {d.couverture.credit && <figcaption>{d.couverture.credit}</figcaption>}
+        <Image src={photoCouverture} alt={altCouverture || ''} widths={[800, 1280, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
+        {(creditCouverture || licenceCouverture) && <figcaption>{creditCouverture}{licenceCouverture && <> · <a href={licenceCouverture.url} rel="noopener noreferrer" target="_blank">Licence {licenceCouverture.nom}</a></>}</figcaption>}
       </figure>
     )}
     <EnBref points={d.enBref} date={dateFr(d.miseAJour ?? d.publication)} />
+    {d.formatEditorial === 'selection' && d.criteresSelection.length > 0 && (
+      <aside class="criteres-selection" aria-label="Critères de sélection">
+        <p class="lbl">Notre sélection</p>
+        <p>Les critères retenus pour cette sélection :</p>
+        <ul>{d.criteresSelection.map((critere) => <li>{critere}</li>)}</ul>
+      </aside>
+    )}
     <div class="prose corps"><Content /></div>
     <Faq items={d.faq} />
     {/* Sources : gardées dans le contenu pour la vérification interne, jamais affichées sur les articles « Vivre » (choix de Lina). */}
@@ -81,6 +94,10 @@ const appel = d.silo === 'immobilier' ? 'rendez-vous' : d.silo === 'quartiers' ?
   .couv :global(img) { width: 100%; max-height: 720px; object-fit: cover; }
   figcaption { font-size: 12px; margin-top: 6px; opacity: .8; }
   .corps :global(h2) { font-size: clamp(30px, 3.2vw, 44px); }
+  .criteres-selection { margin: 28px 0; padding: 22px 24px; border: 1px solid currentColor; }
+  .criteres-selection p { margin: 0 0 8px; }
+  .criteres-selection ul { margin: 8px 0 0; padding-left: 20px; }
+  .criteres-selection li { margin: 5px 0; }
   .tete :global(h1) { max-width: 16ch; }
   .corps > :global(p:first-of-type::first-letter) { float: left; font: 400 5.2em/.82 var(--serif); margin: .06em .1em 0 0; }
   .lecture { position: fixed; left: 0; right: 0; top: 0; height: 2px; z-index: 80; pointer-events: none; }

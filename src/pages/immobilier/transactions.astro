@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
@@ -8,6 +8,12 @@ import { dateFr } from '../../lib/site';
 const tx = (await getCollection('transactions')).filter((t) => t.data.publiable).sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0));
 const quartiers = Object.fromEntries((await getCollection('quartiers')).map((q) => [q.id, q.data.nom]));
 const fmt = new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
+const photoTransactions = await Promise.all(tx.map(async (t) => {
+  const p = t.data.photoBibliotheque ? await getEntry('phototheque', t.data.photoBibliotheque) : undefined;
+  const approuvee = p?.data.statutDroits === 'autorisee' && p.data.usageCommercialAutorise && p.data.droitsTiersVerifies && Boolean(p.data.fichier);
+  return [t.id, approuvee ? p.data.fichier : t.data.photo?.src, approuvee ? p.data.alt : t.data.photo?.alt || '', approuvee ? p.data.attribution : t.data.photo?.credit || '', approuvee ? { nom: p.data.licence, url: p.data.urlLicence } : undefined] as const;
+}));
+const photoMap = new Map(photoTransactions);
 const types: Record<string, string> = { condo: 'Condo', plex: 'Plex', maison: 'Maison', 'maison-de-ville': 'Maison de ville' };
 ---
 <Base titre="Transactions réalisées" description="Propriétés vendues et achetées avec Lina Toualbi, courtier immobilier résidentiel dans le Grand Montréal.">
@@ -20,7 +26,7 @@ const types: Record<string, string> = { condo: 'Condo', plex: 'Plex', maison: 'M
     <div class="grille">
       {tx.map((t) => (
         <article class="tx" data-type={t.data.type}>
-          {t.data.photo?.src ? <Image src={t.data.photo.src} alt={t.data.photo.alt} widths={[400, 800]} sizes="(max-width: 700px) 100vw, 33vw" /> : <div class="photo-vide v"></div>}
+          {photoMap.get(t.id)?.[1] ? <figure><Image src={photoMap.get(t.id)![1]!} alt={photoMap.get(t.id)![2]} widths={[400, 800]} sizes="(max-width: 700px) 100vw, 33vw" />{(photoMap.get(t.id)?.[3] || photoMap.get(t.id)?.[4]) && <figcaption>{photoMap.get(t.id)?.[3]}{photoMap.get(t.id)?.[4] && <> · <a href={photoMap.get(t.id)?.[4]?.url} rel="noopener noreferrer" target="_blank">Licence {photoMap.get(t.id)?.[4]?.nom}</a></>}</figcaption>}</figure> : <div class="photo-vide v"></div>}
           <p class="lbl">{t.data.type === 'vendue' ? 'Vendue' : 'Achetée'} · {types[t.data.propriete]}{t.data.quartier && quartiers[t.data.quartier] ? ` · ${quartiers[t.data.quartier]}` : ''}</p>
           <h2>{t.data.prixAutorise && t.data.prix ? fmt.format(t.data.prix) : t.data.titre}</h2>
           <p class="petit">{t.data.role === 'vendeur' ? 'Courtier du vendeur' : 'Courtier de l’acheteur'}{t.data.date && ` · ${dateFr(t.data.date)}`}</p>
@@ -38,6 +44,9 @@ const types: Record<string, string> = { condo: 'Condo', plex: 'Plex', maison: 'M
 </Base>
 <style>
   .filtres { display: flex; flex-wrap: wrap; gap: 10px; margin: 32px 0; }
+  .tx figure { margin: 0; }
+  .tx figcaption { font-size: 10px; line-height: 1.4; opacity: .72; margin-top: 4px; }
+  .tx figcaption a { color: inherit; }
   .tx :global(img), .v { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
   .tx h2 { font-size: 30px; margin: 6px 0; }
   .petit { font-size: 14px; margin: 0; }

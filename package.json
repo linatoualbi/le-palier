@@ -6,9 +6,10 @@
   "description": "Le Palier — La ville à vivre. Média immobilier et art de vivre à Montréal, par Lina Toualbi.",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "npm run check:phototheque && astro build",
     "preview": "astro preview",
-    "check:content": "node scripts/check-content.mjs"
+    "check:content": "node scripts/check-content.mjs",
+    "check:phototheque": "node scripts/check-phototheque.mjs"
   },
   "dependencies": {
     "@astrojs/markdoc": "^2.1.7",
