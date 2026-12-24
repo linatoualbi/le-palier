@@ -3,12 +3,12 @@
   "categorie": "cafe",
   "quartier": "rosemont",
   "adresse": "2450, rue de Bellechasse, Montréal",
-  "site": null,
+  "site": "https://www.feuilletecafe.com/",
   "description": "Café et pâtisserie.",
   "ouvert": true,
   "partenaire": false,
-  "verifie": "2026-12-19",
-  "sourceVerification": "Tastet, « Les meilleures adresses de Rosemont–La Petite-Patrie » (mise à jour 11 mai 2026), https://tastet.ca/listes/les-meilleures-adresses-de-rosemont-la-petite-patrie/ — consulté le 19 déc. 2026. À confirmer par Lina.",
+  "verifie": "2026-12-23",
+  "sourceVerification": "Site officiel Feuilleté Café, adresse, offre et horaires — consulté le 23 déc. 2026.",
   "lat": 45.54683,
   "lng": -73.58844
 }

@@ -3,12 +3,12 @@
   "categorie": "commerce",
   "quartier": "rosemont",
   "adresse": "3136, rue Masson, Montréal",
-  "site": null,
+  "site": "https://www.bossa.ca/",
   "description": "Épicerie et comptoir de prêt-à-manger.",
   "ouvert": true,
   "partenaire": false,
-  "verifie": "2026-12-19",
-  "sourceVerification": "Tastet, « Les meilleures adresses de Rosemont–La Petite-Patrie » (mise à jour 11 mai 2026), https://tastet.ca/listes/les-meilleures-adresses-de-rosemont-la-petite-patrie/ — consulté le 19 déc. 2026. À confirmer par Lina.",
+  "verifie": "2026-12-23",
+  "sourceVerification": "Site officiel BOSSA, offre de sandwichs, pâtes fraîches, épicerie et traiteur — consulté le 23 déc. 2026.",
   "lat": 45.54955,
   "lng": -73.57384
 }

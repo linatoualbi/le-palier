@@ -1,0 +1,14 @@
+{
+  "nom": "Mesón",
+  "categorie": "resto",
+  "quartier": "villeray",
+  "adresse": "345, rue Villeray, Montréal",
+  "site": "https://restomeson.com/",
+  "description": "Bistro décontracté de cuisine d’inspiration espagnole : petites assiettes froides et chaudes, plats à partager.",
+  "ouvert": true,
+  "partenaire": false,
+  "verifie": "2026-12-23",
+  "sourceVerification": "Site officiel Mesón, https://restomeson.com/, adresse et carte, consulté le 23 déc. 2026 (repris de la refonte de Lina).",
+  "lat": 45.54001,
+  "lng": -73.62358
+}

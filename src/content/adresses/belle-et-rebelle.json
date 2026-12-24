@@ -1,0 +1,14 @@
+{
+  "nom": "Belle et rebelle",
+  "categorie": "commerce",
+  "quartier": "la-petite-patrie",
+  "adresse": "6583A, rue Saint-Hubert, Montréal, QC H2S 2M5",
+  "site": "https://belleetrebelle.ca/",
+  "description": "Boutique indépendante de mode et cadeaux qui met en valeur des créatrices et créateurs d’ici.",
+  "ouvert": true,
+  "partenaire": false,
+  "verifie": "2026-12-23",
+  "sourceVerification": "Tourisme Montréal, fiche Belle et rebelle, https://www.mtl.org/fr/quoi-faire/shopping/belle-et-rebelle — consultée le 23 déc. 2026.",
+  "lat": 45.53687,
+  "lng": -73.60447
+}

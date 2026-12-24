@@ -3,12 +3,12 @@
   "categorie": "cafe",
   "quartier": "villeray",
   "adresse": "751, rue Jarry Est, Montréal",
-  "site": null,
+  "site": "https://www.fanfare-brunch-boulangerie.com/",
   "description": "Boulangerie qui sert le déjeuner et le dîner.",
   "ouvert": true,
   "partenaire": false,
-  "verifie": "2026-12-19",
-  "sourceVerification": "Tastet, « Villeray : les meilleurs restaurants du quartier » (mise à jour 17 sept. 2026), https://tastet.ca/en/lists/villeray-the-best-restaurants-in-the-neighbourhood/ — consulté le 19 déc. 2026. À confirmer par Lina.",
+  "verifie": "2026-12-23",
+  "sourceVerification": "Site officiel Fanfare Brunch Boulangerie, adresse 751 rue Jarry Est — consulté le 23 déc. 2026.",
   "lat": 45.54605,
   "lng": -73.6269
 }

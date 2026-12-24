@@ -3,12 +3,12 @@
   "categorie": "commerce",
   "quartier": "villeray",
   "adresse": "309, rue Gounod, Montréal",
-  "site": null,
+  "site": "https://avanaa.ca/pages/contact",
   "description": "Chocolaterie artisanale qui fabrique son chocolat à partir de la fève.",
   "ouvert": true,
   "partenaire": false,
-  "verifie": "2026-12-19",
-  "sourceVerification": "Tourisme Montréal, « Villeray sous les feux de la rampe » (mis à jour 10 oct. 2024), https://www.mtl.org/en/experience/villeray-worlds-coolest-neighbourhood — consulté le 19 déc. 2026. Fiche The Main : https://www.themain.com/montreal/chocolate-shop/avanaa-chocolat.",
+  "verifie": "2026-12-23",
+  "sourceVerification": "Site officiel Avanaa Chocolat, boutique de Villeray, adresse et horaires — consulté le 23 déc. 2026.",
   "lat": 45.54063,
   "lng": -73.62691
 }
