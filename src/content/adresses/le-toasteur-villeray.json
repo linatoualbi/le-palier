@@ -3,12 +3,12 @@
   "categorie": "cafe",
   "quartier": "villeray",
   "adresse": "767, rue Villeray, Montréal",
-  "site": null,
+  "site": "https://letoasteur.com/",
   "description": "Café décontracté pour le brunch et les sandwichs.",
   "ouvert": true,
   "partenaire": false,
-  "verifie": "2026-12-19",
-  "sourceVerification": "Tastet, « Villeray : les meilleurs restaurants du quartier » (mise à jour 17 sept. 2026), https://tastet.ca/en/lists/villeray-the-best-restaurants-in-the-neighbourhood/ — consulté le 19 déc. 2026. À confirmer par Lina.",
+  "verifie": "2026-12-23",
+  "sourceVerification": "Site officiel Le Toasteur, adresse, menu et horaires — consulté le 23 déc. 2026.",
   "lat": 45.54405,
   "lng": -73.62132
 }

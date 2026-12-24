@@ -3,12 +3,12 @@
   "categorie": "commerce",
   "quartier": "villeray",
   "adresse": "7240, rue Saint-Hubert, Montréal",
-  "site": null,
+  "site": "https://www.chezlediteur.com/",
   "description": "Café littéraire des Éditions Québec Amérique, avec un coin librairie.",
   "ouvert": true,
   "partenaire": false,
-  "verifie": "2026-12-19",
-  "sourceVerification": "The Main, fiche https://www.themain.com/montreal/cafe/chez-lediteur (vérifiée par The Main le —) — consultée le 19 déc. 2026. À confirmer par Lina.",
+  "verifie": "2026-12-23",
+  "sourceVerification": "Site officiel Chez l’Éditeur, succursale Villeray, adresse et horaires — consulté le 23 déc. 2026.",
   "lat": 45.5412,
   "lng": -73.6148
 }

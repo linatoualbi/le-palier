@@ -1,0 +1,14 @@
+{
+  "nom": "La Réserve Naturelle",
+  "categorie": "commerce",
+  "quartier": "la-petite-patrie",
+  "adresse": "5854, rue Saint-Hubert, Montréal, QC H2S 2L7",
+  "site": "https://lareservenaturelle.com/fr/",
+  "description": "Magasin général écoresponsable proposant cadeaux, créations, épicerie locale, maison et soins.",
+  "ouvert": true,
+  "partenaire": false,
+  "verifie": "2026-12-23",
+  "sourceVerification": "Site officiel La Réserve Naturelle, https://lareservenaturelle.com/fr/ — adresse et offre consultées le 23 déc. 2026.",
+  "lat": 45.53334,
+  "lng": -73.5974
+}

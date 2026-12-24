@@ -3,12 +3,12 @@
   "categorie": "parc",
   "quartier": "rosemont",
   "adresse": "4601, rue Sherbrooke Est, Montréal",
-  "site": "https://montreal.ca/en/places/parc-maisonneuve",
+  "site": "https://montreal.ca/lieux/parc-maisonneuve",
   "description": "Grand parc avec piste de course, aires de pique-nique, sentiers de ski de fond et patinoires l’hiver.",
   "ouvert": true,
   "partenaire": false,
-  "verifie": "2026-12-19",
-  "sourceVerification": "Ville de Montréal, fiche « Parc Maisonneuve », https://montreal.ca/en/places/parc-maisonneuve — consultée le 19 déc. 2026.",
+  "verifie": "2026-12-23",
+  "sourceVerification": "Ville de Montréal, fiche du parc Maisonneuve — consultée le 23 déc. 2026.",
   "lat": 45.56145,
   "lng": -73.55523
 }

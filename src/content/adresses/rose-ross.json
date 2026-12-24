@@ -3,12 +3,12 @@
   "categorie": "resto",
   "quartier": "rosemont",
   "adresse": "3017, rue Masson, Montréal",
-  "site": null,
+  "site": "https://www.roseross.net/",
   "description": "Restaurant de la Promenade Masson.",
   "ouvert": true,
   "partenaire": false,
-  "verifie": "2026-12-19",
-  "sourceVerification": "Tastet, « Les meilleures adresses de Rosemont–La Petite-Patrie » (mise à jour 11 mai 2026), https://tastet.ca/listes/les-meilleures-adresses-de-rosemont-la-petite-patrie/ — consulté le 19 déc. 2026. À confirmer par Lina.",
+  "verifie": "2026-12-23",
+  "sourceVerification": "Site officiel Rose Ross, adresse, horaires et menu évolutif — consulté le 23 déc. 2026.",
   "lat": 45.54894,
   "lng": -73.57454
 }
