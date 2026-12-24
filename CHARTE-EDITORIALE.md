@@ -235,6 +235,30 @@ Selon le sujet, chercher à apporter :
 
 Ne jamais inventer une « expérience », une méthode de test ou une expertise pour rendre le contenu plus original.
 
+
+## 9 bis. Curiosité, sélection et aide à la décision
+
+Le Palier ne cherche pas à publier le plus grand nombre d'options. Il aide le lecteur à repérer celles qui méritent réellement son attention. La sélection éditoriale est un service rendu au lecteur, jamais un prétexte à fabriquer un classement.
+
+### Le cadrage (framing)
+- Présenter le sujet par son intérêt concret pour le lecteur : occasion, besoin, contraste, question ou conséquence.
+- Le titre peut être vivant et intrigant, mais doit décrire fidèlement ce que l'article démontre.
+- Ne pas promettre « les meilleurs », « les incontournables » ou un résultat comparatif sans critères explicites et vérifiables.
+- Le chapeau précise rapidement le territoire, le sujet et la valeur de lecture.
+
+### Réduire la surcharge de choix
+- Préférer une sélection courte et motivée à un inventaire exhaustif lorsque le sujet s'y prête.
+- Ne jamais imposer un nombre arbitraire d'adresses ou de recommandations. La quantité dépend de la qualité des éléments vérifiés et de l'intention du lecteur.
+- Pour chaque élément retenu, expliquer ce qui le distingue et à quel besoin, occasion ou préférence il correspond.
+- Lorsque plusieurs options sont présentées, aider à les différencier plutôt que les empiler.
+- Ne pas cacher une option pertinente pour donner artificiellement l'impression d'une sélection exclusive.
+
+### Brief de décision obligatoire
+Avant rédaction, préciser : la promesse au lecteur, le public concerné, la curiosité qui ouvre l'article, les critères de sélection, les limites de la sélection et la découverte ou décision que l'article doit faciliter. Ces informations guident la rédaction ; seuls les critères utiles et réellement appliqués sont affichés au lecteur.
+
+### Test final
+Après lecture, le lecteur doit mieux comprendre le sujet, savoir pourquoi les éléments sont retenus et pouvoir faire un prochain pas sans devoir recommencer toute sa recherche. Si l'article ajoute des options sans aider à les évaluer, reprendre l'angle.
+
 ## 10. Équilibre et longueur
 
 La longueur dépend du sujet et de la satisfaction du lecteur. Aucun nombre de mots n’est une exigence SEO.

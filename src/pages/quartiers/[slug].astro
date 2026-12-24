@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection, getEntries, render } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import FilAriane from '../../components/FilAriane.astro';
 import EnBref from '../../components/EnBref.astro';
@@ -18,6 +18,12 @@ export async function getStaticPaths() {
 }
 const { q } = Astro.props;
 const d = q.data;
+const photoLiee = d.photoBibliotheque ? await getEntry('phototheque', d.photoBibliotheque) : undefined;
+const photoApprouvee = photoLiee?.data.statutDroits === 'autorisee' && photoLiee.data.usageCommercialAutorise && photoLiee.data.droitsTiersVerifies && Boolean(photoLiee.data.fichier);
+const photoQuartier = photoApprouvee ? photoLiee.data.fichier : d.couverture?.src;
+const altQuartier = photoApprouvee ? photoLiee.data.alt : d.couverture?.alt || '';
+const creditQuartier = photoApprouvee ? photoLiee.data.attribution : d.couverture?.credit || '';
+const licenceQuartier = photoApprouvee ? { nom: photoLiee.data.licence, url: photoLiee.data.urlLicence } : undefined;
 const { Content } = await render(q);
 const tous = await visibles('quartiers');
 const voisins = tous.filter((v) => d.voisins.includes(v.id));
@@ -50,8 +56,8 @@ if (d.faq.length) schema.push({ '@type': 'FAQPage', mainEntity: d.faq.map((f) =>
         {d.accroche && <p class="chapeau">{d.accroche}</p>}
         {d.typesProprietes.length > 0 && <p><strong>Propriétés :</strong> {d.typesProprietes.map((t) => types[t]).join(', ')}.</p>}
       </div>
-      {d.couverture?.src ? (
-        <figure><Image src={d.couverture.src} alt={d.couverture.alt} widths={[600, 1000, 1400]} sizes="(max-width: 900px) 100vw, 50vw" loading="eager" fetchpriority="high" />{d.couverture.credit && <figcaption>{d.couverture.credit}</figcaption>}</figure>
+      {photoQuartier ? (
+        <figure><Image src={photoQuartier} alt={altQuartier} widths={[600, 1000, 1400]} sizes="(max-width: 900px) 100vw, 50vw" loading="eager" fetchpriority="high" />{(creditQuartier || licenceQuartier) && <figcaption>{creditQuartier}{licenceQuartier && <> · <a href={licenceQuartier.url} rel="noopener noreferrer" target="_blank">Licence {licenceQuartier.nom}</a></>}</figcaption>}</figure>
       ) : <div class="plaque couv" aria-hidden="true"><span class="plaque-lettre">{d.nom.replace(/^(La |Le |Les )/, '').charAt(0)}</span><span class="plaque-nom">{d.nom}</span><span class="plaque-note">Photo à venir</span></div>}
     </header>
     <EnBref points={d.enBref} date={dateFr(d.verifie)} />

@@ -20,6 +20,30 @@ const photo = (image: any) =>
     .object({ src: image().nullable().optional(), alt: z.string().optional().default(''), credit: z.string().optional().default('') })
     .optional();
 
+
+const phototheque = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/phototheque' }),
+  schema: ({ image }) => z.object({
+    titre: z.string(),
+    categorie: z.enum(['montreal', 'quartiers', 'cafes-restaurants', 'commerces', 'architecture', 'immobilier', 'culture-evenements', 'nature-plein-air', 'portraits-lifestyle', 'details-urbains']),
+    lieu: z.string().optional().default(''),
+    fichier: image().nullable().optional(),
+    alt: z.string().min(8),
+    photographe: z.string(),
+    source: z.string(),
+    urlSource: z.string().url(),
+    licence: z.enum(['CC0', 'domaine-public', 'CC-BY-4.0', 'CC-BY-SA-4.0']),
+    urlLicence: z.string().url(),
+    attribution: z.string().optional().default(''),
+    usageCommercialAutorise: z.boolean().default(false),
+    modificationsAutorisees: z.boolean().default(false),
+    droitsTiersVerifies: z.boolean().default(false),
+    statutDroits: z.enum(['a-verifier', 'autorisee', 'refusee']).default('a-verifier'),
+    verifieLe: date,
+    notes: z.string().optional().default(''),
+  }),
+});
+
 const articles = defineCollection({
   loader: glob({ pattern: '**/*.mdoc', base: './src/content/articles' }),
   schema: ({ image }) =>
@@ -30,7 +54,14 @@ const articles = defineCollection({
       categorie: z.string(),
       formatEditorial: z.enum(['recit', 'selection', 'dossier', 'chronique']).optional().default('selection'),
       angleEditorial: z.string().optional().default(''),
+      promesseLecteur: z.string().optional().default(''),
+      curiositeOuverture: z.string().optional().default(''),
+      pourQui: z.string().optional().default(''),
+      decisionFacilitee: z.string().optional().default(''),
+      criteresSelection: z.array(z.string()).optional().default([]),
+      selectionAccueil: z.boolean().optional().default(false),
       auteur: z.string().optional().default('Lina Toualbi'),
+      photoBibliotheque: z.string().nullable().optional(),
       chapeau: z.string().optional().default(''),
       enBref: z.array(z.string()).optional().default([]),
       couverture: photo(image),
@@ -52,6 +83,7 @@ const quartiers = defineCollection({
       statut,
       region: z.enum(['mtl', 'nord', 'sud']),
       accroche: z.string().optional().default(''),
+      photoBibliotheque: z.string().nullable().optional(),
       enBref: z.array(z.string()).optional().default([]),
       couverture: photo(image),
       typesProprietes: z.array(z.string()).optional().default([]),
@@ -127,6 +159,7 @@ const transactions = defineCollection({
       prix: z.number().nullable().optional(),
       prixAutorise: z.boolean().default(false),
       photo: photo(image),
+      photoBibliotheque: z.string().nullable().optional(),
       etudeDeCas: z.string().optional().default(''),
       publiable: z.boolean().default(false),
     }),
@@ -157,4 +190,4 @@ const selections = defineCollection({
     }),
 });
 
-export const collections = { articles, quartiers, adresses, immobilier, guides, transactions, partenaires, selections };
+export const collections = { phototheque, articles, quartiers, adresses, immobilier, guides, transactions, partenaires, selections };

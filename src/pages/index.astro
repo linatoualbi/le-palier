@@ -5,6 +5,7 @@ import Formulaire from '../components/Formulaire.astro';
 import { visibles, R, urlArticle } from '../lib/site';
 const articles = (await visibles('articles')).sort((a, b) => (b.data.publication?.getTime() ?? 0) - (a.data.publication?.getTime() ?? 0));
 const [une, ...suite] = articles;
+const selection = articles.filter((a) => a.data.selectionAccueil).slice(0, 3);
 const quartiers = await visibles('quartiers');
 const guides = (await visibles('guides')).slice(0, 3);
 const rubriques = [
@@ -53,6 +54,18 @@ const noms = ['Rosemont', 'Villeray', 'Le Plateau', 'Mile End', 'Verdun', 'Saint
       ))}
     </ol>
   </section>
+
+  {selection.length > 0 && (
+    <section class="wrap selection-redaction" aria-labelledby="titre-selection">
+      <div class="entete reveal">
+        <div><p class="lbl">Le choix de la rédaction</p><h2 id="titre-selection">Moins de bruit, <em>plus de découvertes</em></h2></div>
+        <p class="selection-intro">Quelques lectures choisies pour leur intérêt, leur angle et ce qu’elles peuvent vous apporter.</p>
+      </div>
+      <div class="grille selection-grille">
+        {selection.map((a) => <CarteArticle e={a} />)}
+      </div>
+    </section>
+  )}
 
   <div class="bandeau" aria-hidden="true">
     <div class="bandeau-piste">
@@ -299,4 +312,12 @@ const noms = ['Rosemont', 'Villeray', 'Le Plateau', 'Mile End', 'Verdun', 'Saint
   .infolettre { background: var(--pierre); padding-block: clamp(70px, 10vw, 120px); }
   .infolettre-in { max-width: 760px; text-align: center; }
   .infolettre-in :global(form) { text-align: left; }
+</style>
+
+<style>
+  .selection-redaction { padding-block: clamp(56px, 8vw, 112px); }
+  .selection-redaction .entete { align-items: end; }
+  .selection-intro { max-width: 34ch; margin: 0; font-size: 15px; line-height: 1.6; }
+  .selection-grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 3vw, 40px); }
+  @media (max-width: 700px) { .selection-grille { grid-template-columns: 1fr; } }
 </style>

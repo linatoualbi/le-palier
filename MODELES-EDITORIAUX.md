@@ -13,6 +13,18 @@ Pour chaque article, définir dans le CMS :
 - **Sources** : faits vérifiables, source et date de consultation.
 - **SEO** : titre et description distincts du titre éditorial au besoin.
 
+## La règle commune : donner envie, puis aider à choisir
+
+Chaque brief doit préciser :
+- **Promesse au lecteur :** ce qu'il saura, comprendra ou pourra faire après lecture.
+- **Curiosité d'ouverture :** une question, un contraste, un détail ou une tension réelle qui donne envie de poursuivre.
+- **Public concerné :** à qui le contenu rend concrètement service.
+- **Décision ou découverte facilitée :** quelle hésitation l'article aide à résoudre.
+- **Critères de sélection :** uniquement pour une sélection ou une comparaison ; ils doivent être appliqués à tous les éléments présentés.
+- **Limites :** ce que l'article ne permet pas de conclure et les informations qui restent à vérifier.
+
+L'effet de cadrage consiste à présenter une information sous un angle pertinent, pas à la manipuler. Ne pas dramatiser, masquer un désavantage ou fabriquer une rareté. Le paradoxe du choix invite à hiérarchiser les options utiles, pas à réduire artificiellement le choix ni à transformer une préférence éditoriale en vérité universelle.
+
 ## Modèle A — Récit
 
 **Pour :** quartiers, promenades, rues, architecture vécue, saisons et façons d’habiter.
@@ -31,13 +43,15 @@ Pour chaque article, définir dans le CMS :
 
 **Pour :** cafés, restaurants, boutiques, lieux culturels et adresses.
 
-1. Titre qui précise la sélection et son angle.
+1. Titre qui précise la sélection et son angle sans promettre un classement non démontré.
 2. Chapeau qui explique le périmètre : quartier, type d’adresse, occasion ou critère.
-3. Introduction : pourquoi cette sélection, et comment elle est organisée.
-4. Une section par adresse ou par groupe cohérent.
-5. Pour chaque adresse : nom exact, adresse, élément distinctif vérifié, information utile au lecteur.
-6. Tableau récapitulatif uniquement si la comparaison est réellement utile.
-7. Conclusion courte : synthèse de l’angle, pas un appel artificiel à visiter.
+3. Introduction : pourquoi cette sélection peut aider le lecteur et comment elle a été constituée.
+4. Afficher les critères de sélection lorsqu'ils éclairent réellement la méthode.
+5. Une section par adresse ou par groupe cohérent.
+6. Pour chaque adresse : nom exact, adresse, élément distinctif vérifié, à qui ou à quelle occasion elle convient, et information utile au lecteur.
+7. Faire ressortir les différences entre les options pour faciliter le choix.
+8. Tableau récapitulatif uniquement si la comparaison est réellement utile.
+9. Conclusion courte : aider le lecteur à identifier par où commencer, sans appel artificiel à visiter.
 
 **À éviter :** recopier les descriptions promotionnelles, attribuer des goûts ou une expérience à Lina, répéter « chaleureux », « incontournable » et « parfait pour ».
 

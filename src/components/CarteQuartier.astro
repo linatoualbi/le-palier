@@ -1,13 +1,20 @@
 ---
 import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
+import { getEntry, type CollectionEntry } from 'astro:content';
 const { q } = Astro.props as { q: CollectionEntry<'quartiers'> };
 const c = q.data.couverture;
+const photoLiee = q.data.photoBibliotheque ? await getEntry('phototheque', q.data.photoBibliotheque) : undefined;
+const photoApprouvee = photoLiee?.data.statutDroits === 'autorisee' && photoLiee.data.usageCommercialAutorise && photoLiee.data.droitsTiersVerifies && Boolean(photoLiee.data.fichier);
+const src = photoApprouvee ? photoLiee.data.fichier : c?.src;
+const alt = photoApprouvee ? photoLiee.data.alt : c?.alt || '';
+const credit = photoApprouvee ? photoLiee.data.attribution : c?.credit || '';
+const licence = photoApprouvee ? { nom: photoLiee.data.licence, url: photoLiee.data.urlLicence } : undefined;
 ---
 <a class="cq" href={`/quartiers/${q.id}/`} data-region={q.data.region}>
-  {c?.src ? <Image src={c.src} alt={c.alt} widths={[300, 600]} sizes="(max-width: 700px) 50vw, 20vw" /> : <div class={`v ton-${(q.data.nom.length) % 3}`} aria-hidden="true"><span class="v-lettre">{q.data.nom.replace(/^(La |Le |Les )/, '').charAt(0)}</span><span class="v-voir">Découvrir →</span></div>}
+  {src ? <Image src={src} alt={alt} widths={[300, 600]} sizes="(max-width: 700px) 50vw, 20vw" /> : <div class={`v ton-${(q.data.nom.length) % 3}`} aria-hidden="true"><span class="v-lettre">{q.data.nom.replace(/^(La |Le |Les )/, '').charAt(0)}</span><span class="v-voir">Découvrir →</span></div>}
   <h3>{q.data.nom}</h3>
   {q.data.accroche && <span>{q.data.accroche}</span>}
+  {(credit || licence) && <small class="credit">{credit}{licence && <>{credit && ' · '}Licence {licence.nom}</>}</small>}
 </a>
 <style>
   .cq { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; }
@@ -20,6 +27,7 @@ const c = q.data.couverture;
   .cq:hover .v, .cq:hover :global(img) { transform: scale(.97); }
   .cq:hover .v-lettre { transform: translate(-6%, -4%); }
   .cq:hover .v-voir, .cq:focus-visible .v-voir { opacity: 1; }
+  .credit { font-size: 10px; line-height: 1.4; opacity: .72; }
   .cq h3 { margin: 4px 0 0; font-size: 28px; color: inherit; }
   .cq span { font-size: 14px; opacity: .85; }
   .cq:hover h3 { font-style: italic; }

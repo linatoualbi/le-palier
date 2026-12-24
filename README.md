@@ -26,3 +26,10 @@ Site média immobilier et art de vivre sur le Grand Montréal, par Lina Toualbi.
 - Ne jamais inventer d’expérience personnelle, de fait local ou de citation attribuée à Lina.
 
 - `GUIDE-SEO-GEO-IA.md` : brief, checklist SEO/GEO, politique robots IA, données structurées et suivi mensuel.
+
+
+## Photothèque
+
+La photothèque centralisée (métadonnées, licences, relations CMS et contrôles) est documentée dans [`PHOTOTHEQUE.md`](./PHOTOTHEQUE.md).
+
+Voir aussi `MODIFICATIONS-PHILOSOPHIE-EDITORIALE.md` pour le détail des évolutions de sélection éditoriale et SEO.
