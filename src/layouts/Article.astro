@@ -58,13 +58,7 @@ const appel = d.silo === 'immobilier' ? 'rendez-vous' : d.silo === 'quartiers' ?
       </figure>
     )}
     <EnBref points={d.enBref} date={dateFr(d.miseAJour ?? d.publication)} />
-    {d.formatEditorial === 'selection' && d.criteresSelection.length > 0 && (
-      <aside class="criteres-selection" aria-label="Critères de sélection">
-        <p class="lbl">Notre sélection</p>
-        <p>Les critères retenus pour cette sélection :</p>
-        <ul>{d.criteresSelection.map((critere) => <li>{critere}</li>)}</ul>
-      </aside>
-    )}
+    {/* Critères de sélection : brief interne seulement, jamais affichés (choix de Lina, 24 déc. 2026). */}
     <div class="prose corps"><Content /></div>
     <Faq items={d.faq} />
     {/* Sources : gardées dans le contenu pour la vérification interne, jamais affichées sur les articles « Vivre » (choix de Lina). */}
@@ -94,10 +88,6 @@ const appel = d.silo === 'immobilier' ? 'rendez-vous' : d.silo === 'quartiers' ?
   .couv :global(img) { width: 100%; max-height: 720px; object-fit: cover; }
   figcaption { font-size: 12px; margin-top: 6px; opacity: .8; }
   .corps :global(h2) { font-size: clamp(30px, 3.2vw, 44px); }
-  .criteres-selection { margin: 28px 0; padding: 22px 24px; border: 1px solid currentColor; }
-  .criteres-selection p { margin: 0 0 8px; }
-  .criteres-selection ul { margin: 8px 0 0; padding-left: 20px; }
-  .criteres-selection li { margin: 5px 0; }
   .tete :global(h1) { max-width: 16ch; }
   .corps > :global(p:first-of-type::first-letter) { float: left; font: 400 5.2em/.82 var(--serif); margin: .06em .1em 0 0; }
   .lecture { position: fixed; left: 0; right: 0; top: 0; height: 2px; z-index: 80; pointer-events: none; }

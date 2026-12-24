@@ -197,7 +197,7 @@ export default config({
         curiositeOuverture: fields.text({ label: 'Curiosité de l’ouverture', multiline: true, description: 'La question, le contraste ou le détail qui donne envie de poursuivre.' }),
         pourQui: fields.text({ label: 'À qui cet article rend-il service ?', multiline: true }),
         decisionFacilitee: fields.text({ label: 'Décision ou découverte facilitée', multiline: true, description: 'Quelle hésitation ou recherche cet article aide-t-il à résoudre ?' }),
-        criteresSelection: fields.array(fields.text({ label: 'Critère' }), { label: 'Critères de sélection', itemLabel: (p) => p.value || 'Critère' }),
+        criteresSelection: fields.array(fields.text({ label: 'Critère' }), { label: 'Critères de sélection (interne, non affichés)', itemLabel: (p) => p.value || 'Critère' }),
         selectionAccueil: fields.checkbox({ label: 'Mettre dans la sélection de la rédaction (accueil)', defaultValue: false }),
         auteur: fields.text({
           label: 'Autrice',

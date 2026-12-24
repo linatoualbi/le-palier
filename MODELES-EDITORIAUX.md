@@ -46,7 +46,7 @@ L'effet de cadrage consiste à présenter une information sous un angle pertinen
 1. Titre qui précise la sélection et son angle sans promettre un classement non démontré.
 2. Chapeau qui explique le périmètre : quartier, type d’adresse, occasion ou critère.
 3. Introduction : pourquoi cette sélection peut aider le lecteur et comment elle a été constituée.
-4. Afficher les critères de sélection lorsqu'ils éclairent réellement la méthode.
+4. Garder les critères de sélection dans le brief (interne) ; ne pas les afficher en encadré. Le texte peut dire naturellement pourquoi chaque adresse est retenue.
 5. Une section par adresse ou par groupe cohérent.
 6. Pour chaque adresse : nom exact, adresse, élément distinctif vérifié, à qui ou à quelle occasion elle convient, et information utile au lecteur.
 7. Faire ressortir les différences entre les options pour faciliter le choix.

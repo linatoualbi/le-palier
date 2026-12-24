@@ -16,7 +16,7 @@ Média immobilier et art de vivre sur le Grand Montréal, signé Lina Toualbi, c
 - Les articles doivent être équilibrés : assez développés pour apporter un regard et des informations utiles, sans longueur artificielle.
 - Chaque article doit avoir un angle éditorial explicite, distinct de son simple mot-clé SEO.
 - Appliquer le principe « moins de bruit, plus de découvertes » : sélectionner et hiérarchiser les informations utiles, sans réduire artificiellement les options ni fabriquer un classement.
-- Chaque brief précise la promesse au lecteur, la curiosité d’ouverture, le public visé et la découverte ou décision facilitée. Pour une sélection, documenter les critères et expliquer les différences entre les options.
+- Chaque brief précise la promesse au lecteur, la curiosité d’ouverture, le public visé et la découverte ou décision facilitée. Pour une sélection, documenter les critères dans le brief (interne : jamais d’encadré « Notre sélection » affiché, choix de Lina) et expliquer les différences entre les options dans le texte.
 - Le cadrage d’un titre doit éveiller l’intérêt sans manipuler, exagérer ou promettre plus que le contenu ne démontre.
 - Le texte doit sonner naturellement humain : fluide, vivant, nuancé et lisible à voix haute ; ne jamais sacrifier cette qualité à une optimisation SEO/GEO, à un modèle ou à un quota de longueur.
 - Pour les faits chiffrés, préciser période, territoire, unité, source et date ; sur les pages immobilier et les dossiers, rendre visibles les sources importantes (voir la règle des sources ci-dessous pour « Vivre » et les quartiers).

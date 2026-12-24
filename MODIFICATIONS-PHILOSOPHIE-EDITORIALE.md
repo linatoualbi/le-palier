@@ -7,7 +7,7 @@ Faire du principe « moins de bruit, plus de découvertes » une règle de fonct
 - `src/content.config.ts` : ajout des champs de brief éditorial (`promesseLecteur`, `curiositeOuverture`, `pourQui`, `decisionFacilitee`, `criteresSelection`) et du booléen `selectionAccueil`.
 - `keystatic.config.ts` : ajout des champs correspondants dans l'éditeur des articles.
 - `src/pages/index.astro` : ajout conditionnel d'un module « Le choix de la rédaction », qui n'apparaît que lorsqu'au moins un article publié est explicitement sélectionné dans le CMS. Maximum trois articles affichés.
-- `src/layouts/Article.astro` : affichage des critères de sélection lorsqu'ils ont été renseignés pour un article au format « sélection ».
+- `src/layouts/Article.astro` : l'encadré des critères de sélection a été retiré le 24 déc. 2026 à la demande de Lina ; les critères restent un champ interne du brief.
 - `CHARTE-EDITORIALE.md` : nouvelle règle sur le cadrage, la curiosité, la sélection et l'aide à la décision.
 - `MODELES-EDITORIAUX.md` : brief commun et modèle de sélection révisé.
 - `GUIDE-SEO-GEO-IA.md` : ajout de contrôles people-first, de promesse et de critères de sélection.

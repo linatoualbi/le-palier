@@ -254,7 +254,7 @@ Le Palier ne cherche pas à publier le plus grand nombre d'options. Il aide le l
 - Ne pas cacher une option pertinente pour donner artificiellement l'impression d'une sélection exclusive.
 
 ### Brief de décision obligatoire
-Avant rédaction, préciser : la promesse au lecteur, le public concerné, la curiosité qui ouvre l'article, les critères de sélection, les limites de la sélection et la découverte ou décision que l'article doit faciliter. Ces informations guident la rédaction ; seuls les critères utiles et réellement appliqués sont affichés au lecteur.
+Avant rédaction, préciser : la promesse au lecteur, le public concerné, la curiosité qui ouvre l'article, les critères de sélection, les limites de la sélection et la découverte ou décision que l'article doit faciliter. Ces informations guident la rédaction et restent internes : les critères ne sont pas affichés en encadré sur les articles (choix de Lina). Le texte peut expliquer naturellement pourquoi une adresse a été retenue.
 
 ### Test final
 Après lecture, le lecteur doit mieux comprendre le sujet, savoir pourquoi les éléments sont retenus et pouvoir faire un prochain pas sans devoir recommencer toute sa recherche. Si l'article ajoute des options sans aider à les évaluer, reprendre l'angle.
