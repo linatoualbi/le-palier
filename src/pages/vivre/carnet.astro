@@ -56,10 +56,6 @@ const schema = [{
         </div>
         <div class="barre">
           <p class="compte" aria-live="polite" data-compte>{adresses.length} adresses</p>
-          <div class="vues" role="group" aria-label="Affichage">
-            <button type="button" data-vue="liste" aria-pressed="true">Liste</button>
-            <button type="button" data-vue="carte" aria-pressed="false">Carte</button>
-          </div>
         </div>
 
         <div class="corps-carnet" data-corps>
@@ -73,7 +69,7 @@ const schema = [{
             </li>
           ))}
         </ol>
-        <div class="carte-zone">
+        <div class="carte-zone" id="carte">
           <div class="carte-cadre">
             <div class="carte" data-carte role="region" aria-label="Carte des adresses"></div>
             <div class="carte-outils">
@@ -136,14 +132,6 @@ const schema = [{
       etat.s = (e.target as HTMLInputElement).value.trim().toLowerCase(); appliquer();
     });
     lire(); appliquer();
-
-    // Liste / carte (mobile)
-    const corps = racine.querySelector<HTMLElement>('[data-corps]')!;
-    racine.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => b.addEventListener('click', () => {
-      corps.dataset.vue = b.dataset.vue;
-      racine.querySelectorAll('[data-vue]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      if (b.dataset.vue === 'carte') { charger(); carte?.resize(); }
-    }));
 
     // Carte interactive : chargée seulement quand elle devient visible
     let carte: any = null; let charge: Promise<void> | null = null;
@@ -295,7 +283,7 @@ const schema = [{
       voir.type = 'button'; voir.className = 'voir-carte'; voir.textContent = 'Voir sur la carte';
       voir.addEventListener('click', async () => {
         arreterVisite();
-        if (innerWidth <= 900) { racine.querySelector<HTMLButtonElement>('[data-vue="carte"]')?.click(); }
+
         await charger(); carte?.resize(); ouvrir(li.dataset.id!, false);
         if (innerWidth <= 900) zone.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
@@ -324,9 +312,6 @@ const schema = [{
   .recherche input { border: 0; border-bottom: 1px solid var(--encre); padding: 8px 0; min-height: 40px; background: transparent; }
   .barre { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 0; }
   .compte { font-size: 13px; color: var(--brume); margin: 0; }
-  .vues { display: none; gap: 6px; }
-  .vues button { min-height: 36px; padding: 0 14px; border: 1px solid var(--encre); border-radius: 999px; background: transparent; font: 400 13px/1 var(--sans); color: var(--encre); }
-  .vues button[aria-pressed='true'] { background: var(--encre); color: var(--papier); }
   .corps-carnet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px; align-items: start; }
   .liste { list-style: none; padding: 0; margin: 0; }
   .carte-zone { position: sticky; top: 180px; }
@@ -377,11 +362,11 @@ const schema = [{
   .petit { font-size: 13px; color: var(--brume); margin: 0; }
   @media (max-width: 900px) {
     .filtres { position: static; } .recherche { margin-left: 0; max-width: none; }
-    .vues { display: flex; }
-    .corps-carnet { grid-template-columns: 1fr; }
-    .corps-carnet .carte-zone { display: none; position: static; }
-    .corps-carnet[data-vue='carte'] .carte-zone { display: block; }
-    .corps-carnet[data-vue='carte'] .liste { display: none; }
-    .carte { height: 70vh; }
+    /* Mobile : la carte d'abord, puis les filtres et la liste (Lina, 25 déc. : la carte doit se voir tout de suite). */
+    .carnet { display: flex; flex-direction: column; }
+    .corps-carnet { display: contents; }
+    .carte-zone { order: -1; position: static; margin-top: 24px; scroll-margin-top: 80px; }
+    .filtres { margin-top: 28px; }
+    .carte { height: 62vh; height: 62svh; min-height: 340px; }
   }
 </style>
