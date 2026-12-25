@@ -150,6 +150,8 @@ const schema = [{
       const pts = items.filter((li) => li.dataset.lat && li.dataset.lng);
       carte = new maplibregl.Map({ container: zone, style: 'https://tiles.openfreemap.org/styles/positron', center: [-73.6, 45.545], zoom: 13, attributionControl: { compact: true }, cooperativeGestures: matchMedia('(pointer: coarse)').matches, maxPitch: 60 });
       carte.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+      // Mention des données repliée au départ, pour ne pas cacher la légende sur mobile.
+      carte.once('load', () => zone.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
       Popup = maplibregl.Popup;
       const bornes = new maplibregl.LngLatBounds();
       for (const li of pts) {
